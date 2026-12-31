@@ -1,8 +1,8 @@
 # Related work
 
-This project is an unofficial take on [Latent Space Programming](https://latent-space-programming.github.io/) (LSP) by Shantanu Jaiswal, Anurag Bagchi, Martial Hebert and Deepak Pathak.
+The [Agentic Video Control Cookbook](README.md) is an unofficial take on [Latent Space Programming](https://latent-space-programming.github.io/) (LSP) by Shantanu Jaiswal, Anurag Bagchi, Martial Hebert and Deepak Pathak.
 
-This list belongs to [open-latent-space-programming](README.md). It has 103 papers on the same idea: control a generator with conditions you can read. 85 of them need no training for that control. The other 18 do, and they are listed separately.
+It puts existing methods together as examples your agent can run. This page lists 132 papers on the same idea: control a generator with conditions you can read. 97 of them need no training for that control. 29 do, and they are listed separately. The other 6 are benchmarks and a previz system.
 
 ## Why "explicit"?
 
@@ -22,6 +22,8 @@ The demos run on MiniMax-H3 with frozen weights. Two ideas do most of the work:
 - **[Time-to-Move](https://arxiv.org/abs/2511.08633)** ([@NoamRot](https://x.com/NoamRot/status/1988968967684419812), [@orlitany](https://x.com/orlitany/status/1988977173844418595)): use a different noise level for each region, so some parts follow the draft closely and others are free.
 
 First-frame and last-frame conditions are built into H3. The opening dive uses only text and a last frame. The demos do not use attention steering, feature transport or latent refinement.
+
+**Closest to our workflow:** [Code Video Model](https://code-video-model.github.io/) ([@guocheng_qian](https://x.com/guocheng_qian/status/2109445639323140401)). A coding agent writes a scene, renders a draft, and a frozen MiniMax-H3 follows it. It passes the draft to the model as a reference video, in the early steps only. We add noise to the draft and repaint it, with a noise level for each region.
 
 ## Each LSP operation and its relatives
 
@@ -161,10 +163,29 @@ We did not find an earlier system where an LLM freely writes programs that edit 
 | **[CausalMotion](https://arxiv.org/abs/2606.14317)**<br>Sihan Zhuang et al., 2026-06 | video | keyframes, object paths | soft guidance during sampling | no | – |
 | **[MLLM-SC](https://arxiv.org/abs/2608.16513)**<br>Junhao Chen et al., 2026-08 | video | corrective prompts | re-noises midway and continues with the new prompt | **yes**, during denoising | – |
 | **[Fluid-Gen-Zero](https://arxiv.org/abs/2610.10984)**<br>Hong Huang et al., 2026-10 | video | how to split the clip (a simulator computes the fluid) | puts the simulation into the latents by region | no | – |
+| **[PSC-Gen](https://arxiv.org/abs/2611.28756)**<br>Wonsik Shin et al., 2026-11 | video | physical states and keyframes | fills in between keyframes, then injects only the low frequencies | checks keyframes only | – |
 | **[InterPlay](https://arxiv.org/abs/2612.05419)**<br>León Begiristain and Adam Kortylewski, 2026-12 | video | what to simulate, physical properties | early steps follow the simulation, later steps run free | **yes**, on the reconstruction and simulation | [@AdamKortylewski](https://x.com/AdamKortylewski/status/2129901380584472980) |
 | **[Code as Pixels](https://arxiv.org/abs/2612.17346)**<br>Hongyang Du et al., 2026-12 | image | **Python programs** | decodes, edits pixels, encodes again, repaints what changed | **yes**, during denoising | – |
 
 In CTG++, the traffic diffusion model is trained by the authors. The training-free part is the guidance that the LLM writes.
+
+### An agent writes code, a frozen video model follows the draft
+
+| Paper | What the agent makes | How the draft reaches the video model | Looks and revises | Author post |
+|---|---|---|---|---|
+| **[World Narrative Model](https://arxiv.org/abs/2606.31946)**<br>Ye Chen et al., 2026-06 | agents build a 3D scene with motion and camera | gives plain renders to an existing video model; a light adapter is optional | **yes**, on the scene | – |
+| **[Code Video Model](https://code-video-model.github.io/)**<br>Zhiyang Liang et al., 2026-10 | a Three.js program, rendered as a proxy video and a reference image | shows the proxy only in the first 25% of the denoising steps | **yes**, on the draft | [@guocheng_qian](https://x.com/guocheng_qian/status/2109445639323140401) |
+| **[State World Models](https://arxiv.org/abs/2610.26811)**<br>Chan Yan Ki et al., 2026-10 | a program runs the rules and keeps the state; an editable 3D scene gives a preview | preview clip as a reference, plus an instruction | **yes**, updates the state from each clip | – |
+| **[Coda-DaVinci](https://arxiv.org/abs/2611.26595)**<br>Yiyan Ji et al., 2026-11 | Blender scenes, with detail chosen for each task | draft as a reference, with a prompt written to match it | **yes**, inspects and repairs | – |
+| **[Navigation Code World Model](https://arxiv.org/abs/2611.41729)**<br>Hongjin Chen et al., 2026-11 | a Three.js scene and a planned route | shows the draft only in early steps, following Code Video Model | **yes**, on the scene | – |
+| **[PhysVideo](https://arxiv.org/abs/2612.03471)**<br>Xin Li et al., 2026-12 | a scene program, then simulated | conditions on the simulation | **yes**, measures the motion in the video, then fixes the program or renders again | – |
+| **[Film World Model](https://arxiv.org/abs/2612.24488)**<br>Jialong Zuo et al., 2026-12 | an LLM turns a novel into story states, run in Blender | draft for structure and motion; images and text for appearance | not found | – |
+| **[Agentic Articulated Motion](https://arxiv.org/abs/2612.25288)**<br>Maxwell Jones et al., 2026-12 | a Blender program for the scene and moving parts | render plus a scene reference; fine-tuning is optional | **yes**, on the draft | [@maxwell54650346](https://x.com/maxwell54650346/status/2133658490304417935) |
+| **[WorldMax](https://arxiv.org/abs/2612.25832)**<br>Renhua Ding et al., 2026-12 | one persistent Three.js world for a long video | draft, reference images and text each carry part of the plan | **yes**, on the world and draft | – |
+| **[Reelvolve](https://arxiv.org/abs/2612.45391)**<br>Merrick Lei et al., 2026-12 | 3D programs, and changes to its own workflow | draft as a reference | **yes**, on the video, and keeps what it learned | – |
+| **[Evo4D](https://arxiv.org/abs/2612.45392)**<br>Shangzhe Di et al., 2026-12 | a Blender scene that keeps moving off screen | gives the draft to an existing video model | **yes**, a second agent checks the scene | – |
+
+Code as Memory, in the next table, also works this way.
 
 ### Scene memory and sample reuse
 
@@ -191,7 +212,23 @@ These also use explicit conditions, but the model that reads them was trained or
 | **[GPT4Motion](https://arxiv.org/abs/2311.12631)**<br>Jiaxi Lv et al., 2023-11 | video | **Blender scripts** | two ControlNets (depth, edges) | – |
 | **[SketchVerify](https://arxiv.org/abs/2511.17450)**<br>Yidong Huang et al., 2025-11 | video | object paths, checked on a sketch video first | a video model that accepts paths | [@hanlin_hl](https://x.com/hanlin_hl/status/1993028099500654819) |
 | **[VideoCoCo](https://arxiv.org/abs/2607.27380)**<br>Haodong Li et al., 2026-07 | video | **Blender code** | a fine-tuned video editor (an untuned version is also reported) | – |
+| **[Code World Model](https://arxiv.org/abs/2608.25927)**<br>Yiwen Chen et al., 2026-08 | video | **code that keeps the world state**, compiled into a proxy video | a fine-tuned MiniMax-H3 | [@NTU_chenyiwen](https://x.com/NTU_chenyiwen/status/2092806735484625331) |
+| **[Programmable World Model](https://arxiv.org/abs/2609.10540)**<br>Zheng-Hui Huang et al., 2026-09 | video | **programs for rules and states**, compiled into 3D boxes | a renderer trained on such boxes | [@alayastd](https://x.com/alayastd/status/2097610481469190317) |
 | **[CodeV](https://arxiv.org/abs/2612.07890)**<br>Longbin Ji et al., 2026-12 | video | **code for a 3D proxy video**, checked and fixed by agents | a fine-tuned MiniMax-H3 | – |
+| **[Program2Video](https://arxiv.org/abs/2612.13678)**<br>Niladri Shekhar Dutt et al., 2026-12 | video | **programs in a small language made for video** | a video model fine-tuned with LoRA | [@niladridutt](https://x.com/niladridutt/status/2131072284664406185) |
+| **[AuraWorld](https://arxiv.org/abs/2612.26709)**<br>Yaqi Zhao et al., 2026-12 | video | **a 3D world in code**, rendered as proxy videos | an adapter trained for each world | [@raywzy1](https://x.com/raywzy1/status/2134134626247712861) |
+| **[World Before Pixels](https://arxiv.org/abs/2612.37228)**<br>Ziyi Liu et al., 2026-12 | video | **a scene to simulate**, revised after looking at the simulation | VACE, with no further training | – |
+| **[Video Editing as Coding](https://arxiv.org/abs/2612.39604)**<br>Zhengxuan Wei et al., 2026-12 | edited video | **edits to a Blender scene program**, revised after seeing the video | SolarRenderer, which is MiniMax-H3 with a trained control adapter | – |
+| **[CodeVFX](https://arxiv.org/abs/2612.44984)**<br>Yuxuan Zhang et al., 2026-12 | visual effects | **a Three.js proxy animation** | a MiniMax-H3 fine-tuned with LoRA | – |
+
+### The agent is trained, the video model stays frozen
+
+| Paper | What is trained | How | Author post |
+|---|---|---|---|
+| **[Video-Coder](https://arxiv.org/abs/2611.09894)**<br>Chaoyang Wang et al., 2026-11 | a 9B agent that writes Blender code | supervised fine-tuning, then reinforcement learning | [@chaoyang735](https://x.com/chaoyang735/status/2119841354863833542) |
+| **[VideoRSI](https://arxiv.org/abs/2611.38151)**<br>Cheng Chen et al., 2026-11 | a 27B agent that writes 3D scene programs | fine-tuning on programs that passed checks | – |
+| **[CineCoder](https://arxiv.org/abs/2611.39699)**<br>Zexuan Yan et al., 2026-11 | a 27B agent that writes Three.js for several shots | supervised fine-tuning, then reinforcement learning | – |
+| **[DominoPlanner](https://arxiv.org/abs/2612.02403)**<br>Jinfa Huang et al., 2026-12 | a planner that calls code tools for physical events | supervised fine-tuning, then reinforcement learning | – |
 
 ### Trained control
 
@@ -210,9 +247,22 @@ These also use explicit conditions, but the model that reads them was trained or
 | **[Go-with-the-Flow](https://arxiv.org/abs/2501.08331)**<br>Ryan Burgert et al., 2025-01 | video | noise warped along optical flow | [@realNingYu](https://x.com/realNingYu/status/1905710988843983162) |
 | **[VACE](https://arxiv.org/abs/2503.07598)**<br>Zeyinzi Jiang et al., 2025-03 | video | depth, pose, mask, reference images | – |
 
+## Benchmarks and previz systems
+
+| Paper | Type | What it does | Author post |
+|---|---|---|---|
+| **[Mind-of-Director](https://arxiv.org/abs/2603.14790)**<br>Shufeng Nan et al., 2026-03 | previz system | agents write the script, build the scene, block the characters and plan the camera in Unity. The output is the previz itself; no video model is used | – |
+| **[WorldDraft](https://arxiv.org/abs/2611.16217)**<br>Zhiyu Hou et al., 2026-11 | benchmark | can a video model keep the motion of a coded draft and still change its look? | – |
+| **[ProxyGenBench](https://arxiv.org/abs/2611.34457)**<br>Zhenchen Tang et al., 2026-11 | benchmark | how well video models follow drafts as draft detail, text and references vary | – |
+| **[ClayBench](https://arxiv.org/abs/2611.40848)**<br>Hohin Kwan et al., 2026-11 | benchmark | scores the coded draft and the final video separately, to see where errors start | – |
+| **[PrevisWorld](https://arxiv.org/abs/2612.02018)**<br>Chenxing Jiang et al., 2026-12 | benchmark | agents write Blender scenes whose renders guide a video model; 205 tasks, three levels of draft detail | – |
+| **[CodeWorld-Bench](https://arxiv.org/abs/2612.45348)**<br>Yunqiao Yang et al., 2026-12 | benchmark | tests the whole path from scene program to final video | – |
+
+For a wider list that includes trained renderers, see [Awesome Generative Renderers](https://github.com/GenRender-Hub/Awesome-Generative-Renderers).
+
 ## Notes
 
-- Dates are the first arXiv version.
+- Dates are the first arXiv version. We found no arXiv version of Code Video Model, so its date is that of the announcement.
 - Depth can be used both ways. A depth ControlNet is trained. FreeControl and Frame Guidance follow depth without training.
 - eDiff-I trains its own base model. Only its paint-with-words step is training-free.
 - Text2Video-Zero, FateZero, TokenFlow and some other video methods run on an image model.
