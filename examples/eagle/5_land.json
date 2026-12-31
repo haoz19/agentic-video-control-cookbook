@@ -1,0 +1,42 @@
+{
+ "prompt": "{act}",
+ "sample": {"steps": 30, "height": 768, "width": 1344, "clean": true},
+ "segments": [
+  {
+   "name": "island",
+   "after": "4_winter.json:freeze",
+   "overlap": 1,
+   "seed": 0,
+   "sample": {"frames": 90},
+   "last": "island.jpg",
+   "pictures": ["island.jpg"],
+   "text": "Build a floating island",
+   "overlay": {"text_at": 0},
+   "act": "One continuous unbroken shot, no cut, third-person game camera. The camera follows a few metres behind the traveler, seen from behind; her face is not visible. the same lone adult woman traveler as in Picture 1: dark brown hair in a loose braid tied at the back of the head, a heavy deep-crimson wool cloak with a frayed hem, a small scuffed brown leather backpack with two brass buckles and a rolled grey-green blanket strapped across its top, dark blue trousers and tall brown leather boots is carried through the snowy air under one colossal golden eagle, as big as a small aircraft, dark bronze and gold feathers, every flight feather separate and slightly bent by the air, thick feathered thighs, strong yellow scaly legs and black hooked talons. She hangs from the eagle's feet by both raised hands, each hand closed tightly around one yellow scaly leg just above the talons, and never lets go; her body, legs and crimson cloak swing with every turn, as a real heavy weight. They leave the last icicles behind and fly out over the wide snowy valley. In the empty sky straight ahead, rocks and boulders rise out of the clouds, whirl together and lock into one large floating island with hanging roots; flagstones settle on its flat top, and stone by stone a great ruined round arch hung with ivy builds itself on it, warm golden light glowing from inside, until it looks as in Picture 1. The eagle keeps flying towards it and the island grows in the view. The whole valley has turned to deep winter: jungle, river and terraced stone temple lie under thick fresh snow, the river is frozen, snowflakes hang in the air. Low pale-gold winter sun, glowing clouds. Blockbuster fantasy film still, live-action photography on location, shot on ARRI Alexa with a 35mm anamorphic lens, high dynamic range, rich contrast, volumetric light, physically real materials, subtle film grain, extremely detailed, sharp focus, photorealistic. There is exactly one person with two arms and two legs, and exactly one eagle with two wings, one head and two legs. No text, no logos, no weapon, no saddle."
+  },
+  {
+   "name": "land",
+   "after": "previous",
+   "overlap": 1,
+   "seed": 1,
+   "sample": {"frames": 90},
+   "last": "arch.jpg",
+   "pictures": ["island.jpg", "arch.jpg"],
+   "text": "Let go and land by the arch",
+   "overlay": {"text_at": 0},
+   "act": "One continuous unbroken shot, no cut, third-person game camera. The camera follows a few metres behind the traveler, seen from behind; her face is not visible. The eagle carries the same lone adult woman traveler as in Picture 1: dark brown hair in a loose braid tied at the back of the head, a heavy deep-crimson wool cloak with a frayed hem, a small scuffed brown leather backpack with two brass buckles and a rolled grey-green blanket strapped across its top, dark blue trousers and tall brown leather boots low over the flat flagstone top of a floating island in the sky towards one great ruined round stone arch. She opens both hands, lets go of the eagle's feet, drops the last metre and lands on both boots, knees bending deep, one hand touching the stones, snow dust puffing up, her cloak settling. The eagle sweeps up and away out of the top of the frame. She rises and walks towards the arch, as in Picture 2, where warm golden light shines from an ancient stone hall inside. The whole valley has turned to deep winter: jungle, river and terraced stone temple lie under thick fresh snow, the river is frozen, snowflakes hang in the air. Low sun from the left. Blockbuster fantasy film still, live-action photography on location, shot on ARRI Alexa with a 35mm anamorphic lens, high dynamic range, rich contrast, volumetric light, physically real materials, subtle film grain, extremely detailed, sharp focus, photorealistic. There is exactly one person with two arms and two legs. No text, no logos, no weapon, no saddle."
+  },
+  {
+   "name": "arch",
+   "after": "previous",
+   "overlap": 1,
+   "seed": 2,
+   "sample": {"frames": 90},
+   "last": "../walk/first.png",
+   "pictures": ["arch.jpg", "../walk/first.png"],
+   "text": "Walk through the arch",
+   "overlay": {"text_at": 0},
+   "act": "One continuous unbroken shot, no cut, third-person game camera. The camera follows a few metres behind the traveler, seen from behind; her face is not visible. the same lone adult woman traveler as in Picture 1: dark brown hair in a loose braid tied at the back of the head, a heavy deep-crimson wool cloak with a frayed hem, a small scuffed brown leather backpack with two brass buckles and a rolled grey-green blanket strapped across its top, dark blue trousers and tall brown leather boots walks with calm steps over old wet flagstones through the great ruined round arch of Picture 1 into the ancient stone hall of Picture 2. As she passes under the arch the snow and the cold daylight stay behind, and the light turns into the warm dim golden dawn light of the hall: colossal fluted columns on the left, an ivy-covered wall and ferns on the right, shallow puddles, a far bright doorway with a tall white waterfall. The camera follows her through the arch. She slows down, takes a last step and stops, standing still with her back to us exactly as in Picture 2. There is no bird. Blockbuster fantasy film still, live-action photography on location, shot on ARRI Alexa with a 35mm anamorphic lens, high dynamic range, rich contrast, volumetric light, physically real materials, subtle film grain, extremely detailed, sharp focus, photorealistic. There is exactly one person with two arms and two legs. No text, no logos, no weapon, no saddle."
+  }
+ ]
+}

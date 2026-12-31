@@ -29,7 +29,7 @@ The weights are downloaded at a pinned revision on first use, or read from `$H3_
 | [`drag`](../examples/drag) | a cut-out object moved along a line, the template for new ideas | OpenCV |
 | [`walk`](../examples/walk) | W, A, S, D, Shift and mouse moves, as a list with times; three overlapping parts make one long shot | Blender |
 | [`rider`](../examples/rider) | a circle and a typed line add a second rider; a drawn line is the path of the ball | NumPy |
-| [`eagle`](../examples/eagle) | typed lines, one for each shot; a mouse turn in the first part; each shot goes on from the one before | none, except for the mouse turn (OpenCV) |
+| [`eagle`](../examples/eagle) | eight typed lines over 12 shots; one mouse turn; each shot goes on from the one before | none, except for the mouse turn (OpenCV) |
 
 ### The teammate: 13 frames are composited
 
@@ -49,20 +49,22 @@ generated: `enter.py` cuts her out of the finished clip and moves her in over 13
 
 ### The stone eagle: text and pictures, almost no drafts
 
-The first two parts of the story in our demo video, six shots that continue each other: she walks to the edge, turns to a stone eagle,
-the eagle wakes up, she grabs its legs, they fly left and right.
+The story of our demo video in five files, 12 shots. Each file continues the one before, so run them in this order:
 
 ```bash
-python -m h3control run examples/eagle/{1_wake,2_fly}.json
+python -m h3control run examples/eagle/{1_wake,2_fly,3_orbit,4_winter,5_land}.json
 ```
 
-`out/eagle_2_fly_right/film_s3.mp4` is all of it in one film, `film_overlay_s3.mp4` shows the input on it. This is what the model gets:
+`out/eagle_5_land_arch/film_s2.mp4` is all of it in one film, 34 s long. `film_overlay_s2.mp4` shows the input on it; in the last three
+shots it stops while the line is typed. This is what the model gets:
 
 | Shots | Given |
 |---|---|
 | walk to the edge | text, the last 22 frames of the walk (`walk_end.mp4`), a still to end on |
 | turn to the statue | text, 22 frames of the shot before, and a draft made from two pictures that the mouse turns by 7.9 degrees |
 | wake, grab, left, right | text and 22 frames of the shot before |
+| her face, back behind her, winter | text, 22 frames of the shot before, a still to end on |
+| island, landing, arch | text, the last picture of the shot before, a still to end on |
 
 Each shot is one of several takes; the files hold the seeds that worked for us. The short lines on the film are what a person types, the
 model gets the long prompt that the agent writes from them.
@@ -83,6 +85,9 @@ python -m h3control fill examples/eagle/2_fly.json:right
 python -m h3control fill examples/eagle/2_fly.json:right --at 104
 ```
 
+In the demo video, six frames of the story were painted this way and two were interpolated with optical flow. In its last part we also
+took out 21 frames in which she stood still for too long.
+
 ## Memory and time
 
 Measured on one H100 with 80 GB, for a clip of 1344 x 768 and 124 frames (5.2 s):
@@ -95,6 +100,7 @@ Measured on one H100 with 80 GB, for a clip of 1344 x 768 and 124 frames (5.2 s)
 | Denoising, 3 + 14 steps (`car`) | 3 min per clip |
 | Denoising, 26 steps (`chess`) | 4.5 min per shot |
 | Loading and encoding | about 2 min per run |
+| The stone eagle, loading included | about 5 min per shot, an hour for all 12 |
 
 A chess shot needs the shot before it. `game.json:2_Qe6` runs a single one.
 

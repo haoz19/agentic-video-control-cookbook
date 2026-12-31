@@ -1,0 +1,18 @@
+{
+ "prompt": "{act}",
+ "sample": {"steps": 30, "height": 768, "width": 1344, "clean": true},
+ "segments": [
+  {
+   "name": "freeze",
+   "after": "3_orbit.json:back",
+   "overlap": 22,
+   "seed": 0,
+   "sample": {"frames": 90},
+   "last": "ice.jpg",
+   "pictures": ["waterfall.jpg", "ice.jpg"],
+   "text": "Deep winter",
+   "overlay": {"text_at": 22},
+   "act": "One continuous unbroken shot, no cut, third-person game camera. The camera follows a few metres behind the traveler, seen from behind; her face is not visible. the same lone adult woman traveler as in Picture 1: dark brown hair in a loose braid tied at the back of the head, a heavy deep-crimson wool cloak with a frayed hem, a small scuffed brown leather backpack with two brass buckles and a rolled grey-green blanket strapped across its top, dark blue trousers and tall brown leather boots is carried through the air under one colossal golden eagle, as big as a small aircraft, dark bronze and gold feathers, every flight feather separate and slightly bent by the air, thick feathered thighs, strong yellow scaly legs and black hooked talons towards the wide gap between two gigantic curtains of falling water, as in Picture 1. She hangs from the eagle's feet by both raised hands, each hand closed tightly around one yellow scaly leg just above the talons, and never lets go; her body, legs and crimson cloak swing with every turn, as a real heavy weight. The camera follows them steadily. Suddenly deep winter strikes from above: the falling water itself freezes, beginning at the very top edge of the fall. A sharp line of frost runs down both curtains of water from the top to the bottom: above the line the strands of water stand still as white and blue ice columns and long icicles, below the line the same water is still falling fast and white. The line sinks lower and lower until the last falling water at the bottom has turned to ice, as in Picture 2. Behind the ice line snow and white frost cover the wet rock, then the palms, the jungle, the river and the temple below, and the golden light turns pale and cold. Snowflakes and tiny splinters of ice whirl through the air. Physically real ice, translucent, lit from behind by the low sun. No curtain, no fog wipe, no dissolve: the water in its place becomes ice. One eagle, one woman. Blockbuster fantasy film still, live-action photography on location, shot on ARRI Alexa with a 35mm anamorphic lens, high dynamic range, rich contrast, volumetric light, physically real materials, subtle film grain, extremely detailed, sharp focus, photorealistic. There is exactly one person with two arms and two legs, and exactly one eagle with two wings, one head and two legs. No text, no logos, no weapon, no saddle."
+  }
+ ]
+}

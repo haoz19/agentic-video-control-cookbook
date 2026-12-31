@@ -1,0 +1,29 @@
+{
+ "prompt": "{act}",
+ "sample": {"steps": 30, "height": 768, "width": 1344, "clean": true},
+ "segments": [
+  {
+   "name": "front",
+   "after": "2_fly.json:right",
+   "after_frames": 79,
+   "overlap": 22,
+   "seed": 0,
+   "sample": {"frames": 90},
+   "last": "face.jpg",
+   "pictures": ["fly_left.jpg", "front.jpg"],
+   "text": "Orbit to her front, then back behind her",
+   "overlay": {"text_at": 22},
+   "act": "One continuous unbroken shot, no cut, third-person game camera. In mid-flight the camera orbits around the traveler. It starts right behind her as in Picture 1, swings smoothly around her right side in one wide arc, past her side view, until it flies backwards ahead of her and looks at her from the front three-quarter side, as in Picture 2, where it slows down and holds. The eagle and the traveler keep flying straight ahead at the same speed the whole time, only the camera moves. She is the same lone adult woman traveler as in Picture 1: dark brown hair in a loose braid tied at the back of the head, a heavy deep-crimson wool cloak with a frayed hem, a small scuffed brown leather backpack with two brass buckles and a rolled grey-green blanket strapped across its top, dark blue trousers and tall brown leather boots. She hangs from the eagle's feet by both raised hands, each hand closed tightly around one yellow scaly leg just above the talons, and never lets go; her body, legs and crimson cloak swing with every turn, as a real heavy weight. Her face, seen between her raised arms, is that of Picture 2: a woman in her late twenties, warm light-brown skin, a few freckles, brown eyes wide open, brows slightly raised, lips just parted, a quiet look of awe between fright and joy, no grin, no teeth. Over her is one colossal golden eagle, as big as a small aircraft, dark bronze and gold feathers, every flight feather separate and slightly bent by the air, thick feathered thighs, strong yellow scaly legs and black hooked talons, its beating wings sweeping through the picture, its hooked beak and amber eyes coming into view from the front. The valley turns around them with strong parallax: the temple, the river, limestone peaks and the white waterfall. Early golden morning, warm low sun from the left raking across feathers, wool and stone, drifting mist, long soft shadows, clear luminous sky. Smooth camera, no morphing, one eagle, one woman. Blockbuster fantasy film still, live-action photography on location, shot on ARRI Alexa with a 35mm anamorphic lens, high dynamic range, rich contrast, volumetric light, physically real materials, subtle film grain, extremely detailed, sharp focus, photorealistic. There is exactly one person with two arms and two legs, and exactly one eagle with two wings, one head and two legs. No text, no logos, no weapon, no saddle."
+  },
+  {
+   "name": "back",
+   "after": "previous",
+   "overlap": 22,
+   "seed": 2,
+   "sample": {"frames": 90},
+   "last": "waterfall.jpg",
+   "pictures": ["face.jpg", "waterfall.jpg"],
+   "act": "One continuous unbroken shot, no cut, third-person game camera. In mid-flight the camera orbits around the traveler. It starts ahead of her, looking back at her from the front three-quarter side as in Picture 1; for a moment it stays on her face while her wide-eyed surprise softens into a small, breathless, delighted smile, mouth almost closed, no laughing. Then it swings smoothly in one wide fast arc past her side until it is right behind her, following her and the eagle; there it settles, and straight ahead, right in front of them, a colossal waterfall towers up and fills the whole view, as in Picture 2: two gigantic curtains of falling white water with a wide gap between them. They race towards it, spray blowing over them, the water falling fast. The eagle and the traveler keep flying forward the whole time, only the camera moves around them, and the valley turns around them with strong parallax. She is the same lone adult woman traveler as in Picture 1: dark brown hair in a loose braid tied at the back of the head, a heavy deep-crimson wool cloak with a frayed hem, a small scuffed brown leather backpack with two brass buckles and a rolled grey-green blanket strapped across its top, dark blue trousers and tall brown leather boots. She hangs from the eagle's feet by both raised hands, each hand closed tightly around one yellow scaly leg just above the talons, and never lets go; her body, legs and crimson cloak swing with every turn, as a real heavy weight. Over her is one colossal golden eagle, as big as a small aircraft, dark bronze and gold feathers, every flight feather separate and slightly bent by the air, thick feathered thighs, strong yellow scaly legs and black hooked talons, its beating wings sweeping through the picture. No ice, no snow, warm morning light. Early golden morning, warm low sun from the left raking across feathers, wool and stone, drifting mist, long soft shadows, clear luminous sky. Smooth camera, no morphing, no dissolve, one eagle, one woman. Blockbuster fantasy film still, live-action photography on location, shot on ARRI Alexa with a 35mm anamorphic lens, high dynamic range, rich contrast, volumetric light, physically real materials, subtle film grain, extremely detailed, sharp focus, photorealistic. There is exactly one person with two arms and two legs, and exactly one eagle with two wings, one head and two legs. No text, no logos, no weapon, no saddle."
+  }
+ ]
+}

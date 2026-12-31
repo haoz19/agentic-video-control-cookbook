@@ -51,6 +51,7 @@ The model generates her and the flight. Only the 13 frames in which she enters t
 <br clear="all">
 
 These two shots have no draft: the model gets [text, still pictures and the end of the shot before](docs/details.md#the-stone-eagle-text-and-pictures-almost-no-drafts).
+The [other three files](examples/eagle) tell the rest: her face, deep winter, the floating island, the arch.
 
 ### Press a key
 
