@@ -3,7 +3,7 @@
 **Training-free recipes for explicit video control: draw a path, type a line, press a key. Your coding agent does the rest.**
 
 <!-- The full video goes here when it is final. -->
-<img src="assets/readme/hero.webp" width="100%" alt="A traveller in a red cloak walks and runs through ruins into a valley, following the keys and mouse moves shown on screen">
+<img src="assets/readme/hero.webp" width="100%" alt="A loop from our demo video. Scripted keys and mouse moves take a woman in a red cloak out of a stone hall. After that the story is typed, line by line: the stone eagle wakes up, she catches its legs and they fly off, the camera swings round to her face, the waterfall freezes, she lands on a floating island and walks through the arch, back into the hall.">
 
 Runs on [MiniMax-H3](https://github.com/MiniMax-AI/MiniMax-H3).
 
