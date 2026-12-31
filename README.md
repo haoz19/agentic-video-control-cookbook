@@ -5,9 +5,9 @@
 <!-- The full video goes here when it is final. -->
 <img src="assets/readme/hero.webp" width="100%" alt="A traveller in a red cloak walks and runs through ruins into a valley, following the keys and mouse moves shown on screen">
 
-Our unofficial take on [Latent Space Programming (LSP)](https://latent-space-programming.github.io), running on MiniMax-H3.
+Runs on [MiniMax-H3](https://github.com/MiniMax-AI/MiniMax-H3).
 
-[Quick start](#quick-start) · [Recipes](#recipes) · [132 related papers](RELATED_WORK.md) · [Original LSP](https://latent-space-programming.github.io)
+[Quick start](#quick-start) · [Recipes](#recipes) · [132 related papers](RELATED_WORK.md)
 
 ## Recipes
 
@@ -142,9 +142,7 @@ This is a collection of existing training-free methods, not a new one and not a 
 - **[Blended Latent Diffusion](https://omriavrahami.com/blended-latent-diffusion-page/)**: put the original back outside the edited region after every step.
 - **[Time-to-Move](https://time-to-move.github.io)**: a crude animation as the draft, with a different noise level per region.
 - **[Code Video Model](https://code-video-model.github.io)**: an agent codes a rough video, and a frozen model follows it. The closest to this repository.
-- **[Latent Space Programming](https://latent-space-programming.github.io)** by Jaiswal, Bagchi, Hebert and Pathak ([launch post](https://x.com/deepakpathak/status/2138320054005686614)).
-  LSP's twist: an LLM writes code that edits the latent itself, looks at the result, and rewrites it.
-  Their paper and code are not out yet; we will link them here.
+- **[Latent Space Programming](https://latent-space-programming.github.io)**: an LLM writes code that edits the latent itself, looks at the result, and rewrites it.
 
 More: [132 related papers](RELATED_WORK.md), and [which file uses which idea](docs/details.md#where-each-idea-is-in-the-code).
 

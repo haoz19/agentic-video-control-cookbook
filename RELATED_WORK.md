@@ -1,8 +1,6 @@
 # Related work
 
-The [Agentic Video Control Cookbook](README.md) is an unofficial take on [Latent Space Programming](https://latent-space-programming.github.io/) (LSP) by Shantanu Jaiswal, Anurag Bagchi, Martial Hebert and Deepak Pathak.
-
-It puts existing methods together as examples your agent can run. This page lists 132 papers on the same idea: control a generator with conditions you can read. 97 of them need no training for that control. 29 do, and they are listed separately. The other 6 are benchmarks and a previz system.
+The [Agentic Video Control Cookbook](README.md) puts existing methods together as examples your agent can run. This page lists 132 papers on the same idea: control a generator with conditions you can read. 97 of them need no training for that control. 29 do, and they are listed separately. The other 6 are benchmarks and a previz system.
 
 ## Why "explicit"?
 
@@ -12,7 +10,7 @@ We call this family **training-free, explicit-condition generation**.
 - **Explicit condition:** you steer with things a person can read, such as a path, a mask, a depth map or a rough draft.
 - **The latent is fairly explicit too.** It is a matrix you can look at, and each position in it matches a patch of pixels. That is why moving, masking or repainting part of a latent does roughly the same to the picture.
 
-LSP's twist: an LLM writes code that edits the latent itself, looks at the result, and rewrites it.
+[Latent Space Programming](https://latent-space-programming.github.io/) (LSP) adds a twist: an LLM writes code that edits the latent itself, looks at the result, and rewrites it.
 
 ## What our demos use
 
@@ -29,15 +27,15 @@ First-frame and last-frame conditions are built into H3. The opening dive uses o
 
 | Operation | Earliest we found | Closest we found | Why it is close |
 |---|---|---|---|
-| Repaint a noised draft | [SDEdit](https://arxiv.org/abs/2108.01073), 2021-08<br>[@chenlin_meng](https://x.com/chenlin_meng/status/1422753979809685508) | [Time-to-Move](https://arxiv.org/abs/2511.08633), 2025-11<br>[@NoamRot](https://x.com/NoamRot/status/1988968967684419812) | video; a rough animation is the draft |
-| Local denoising | [Blended Diffusion](https://arxiv.org/abs/2111.14818), 2021-11<br>[@OmriAvr](https://x.com/OmriAvr/status/1499416629532405763) | [Time-to-Move](https://arxiv.org/abs/2511.08633), 2025-11<br>[@NoamRot](https://x.com/NoamRot/status/1988968967684419812) | video; one noise level per region |
-| Feature transport | [Plug-and-Play](https://arxiv.org/abs/2211.12572), 2022-11 | [VideoHandles](https://arxiv.org/abs/2503.01107), 2025-03<br>[@juilkoo](https://x.com/juilkoo/status/1897553857481220116) | video; lifts features to 3D and projects them back |
+| Repaint a noised draft | [SDEdit](https://arxiv.org/abs/2108.01073), 2021-08 | [Time-to-Move](https://arxiv.org/abs/2511.08633), 2025-11 | video; a rough animation is the draft |
+| Local denoising | [Blended Diffusion](https://arxiv.org/abs/2111.14818), 2021-11 | [Time-to-Move](https://arxiv.org/abs/2511.08633), 2025-11 | video; one noise level per region |
+| Feature transport | [Plug-and-Play](https://arxiv.org/abs/2211.12572), 2022-11 | [VideoHandles](https://arxiv.org/abs/2503.01107), 2025-03 | video; lifts features to 3D and projects them back |
 | Attention steering | [Prompt-to-Prompt](https://arxiv.org/abs/2208.01626), 2022-08 | [eDiff-I](https://arxiv.org/abs/2211.01324), 2022-11 | image; adds a bias before the softmax. For video, see FreeTraj |
-| Latent refinement | [DPS](https://arxiv.org/abs/2209.14687), 2022-09<br>[@hyungjin_chung](https://x.com/hyungjin_chung/status/1616676846006935553) | [ReSample](https://arxiv.org/abs/2307.08123), 2023-07 | image; optimizes the latent through the decoder. For video, see Frame Guidance |
-| Motion planning | [LVD](https://arxiv.org/abs/2309.17444), 2023-09 | [InterPlay](https://arxiv.org/abs/2612.05419), 2026-12<br>[@AdamKortylewski](https://x.com/AdamKortylewski/status/2129901380584472980) | video; an agent plans, simulates, checks and corrects |
-| Scene memory | [Text2Room](https://arxiv.org/abs/2303.11989), 2023-03<br>[@LukasHollein](https://x.com/LukasHollein/status/1709673344310673613) | [World in World](https://arxiv.org/abs/2609.11548), 2026-09 | video; the model reads earlier views as clean states |
-| Sample reuse | [FreeInit](https://arxiv.org/abs/2312.07537), 2023-12<br>[@_tianxing](https://x.com/_tianxing/status/1734790881482567981) | [KeyID](https://arxiv.org/abs/2608.16154), 2026-08 | video; edits keyframes of a draft, then fills in between |
-| An LLM writes the program | [CTG++](https://arxiv.org/abs/2306.06344), 2023-06<br>[@Ziyuan_Zhong_](https://x.com/Ziyuan_Zhong_/status/1670496112325664768) | [Code as Pixels](https://arxiv.org/abs/2612.17346), 2026-12 | image; an agent edits the picture during denoising |
+| Latent refinement | [DPS](https://arxiv.org/abs/2209.14687), 2022-09 | [ReSample](https://arxiv.org/abs/2307.08123), 2023-07 | image; optimizes the latent through the decoder. For video, see Frame Guidance |
+| Motion planning | [LVD](https://arxiv.org/abs/2309.17444), 2023-09 | [InterPlay](https://arxiv.org/abs/2612.05419), 2026-12 | video; an agent plans, simulates, checks and corrects |
+| Scene memory | [Text2Room](https://arxiv.org/abs/2303.11989), 2023-03 | [World in World](https://arxiv.org/abs/2609.11548), 2026-09 | video; the model reads earlier views as clean states |
+| Sample reuse | [FreeInit](https://arxiv.org/abs/2312.07537), 2023-12 | [KeyID](https://arxiv.org/abs/2608.16154), 2026-08 | video; edits keyframes of a draft, then fills in between |
+| An LLM writes the program | [CTG++](https://arxiv.org/abs/2306.06344), 2023-06 | [Code as Pixels](https://arxiv.org/abs/2612.17346), 2026-12 | image; an agent edits the picture during denoising |
 
 The LSP paper is not out yet, so this follows its project page as of December 31, 2026. "Earliest" and "closest" mean among the papers we found. Corrections are welcome.
 

@@ -5,7 +5,7 @@ description: Turn one sentence about a video ("the car takes the inside line, th
 
 # Write the control program, run it, look, revise
 
-Our unofficial take on [Latent Space Programming (LSP)](https://latent-space-programming.github.io), running on MiniMax-H3.
+Runs on [MiniMax-H3](https://github.com/MiniMax-AI/MiniMax-H3).
 
 You are the programmer in the loop. The user says what should happen; you write three things, run them, look at the
 result, and change them until it is right. The weights of the video model never change.
