@@ -1,5 +1,7 @@
 # Agentic Video Control Cookbook
 
+Unofficial reproduction of [Latent Space Programming](https://latent-space-programming.github.io).
+
 **Training-free recipes for explicit video control: draw a path, type a line, press a key. Your coding agent does the rest.**
 
 <!-- The full video goes here when it is final. -->
@@ -145,13 +147,14 @@ Expect a few tries: change the seed or a noise value, run again, keep the best. 
 
 ## Where the ideas come from
 
-This is a collection of existing training-free methods, not a new one and not a paper. No code was copied from these works.
+**[Latent Space Programming](https://latent-space-programming.github.io)** is the main inspiration for this repository: an LLM writes code that edits the latent itself, looks at the result, and rewrites it.
+
+The recipes put existing training-free methods to work; they are not a new method and not a paper. No code was copied from these works.
 
 - **[SDEdit](https://sde-image-editing.github.io)**: add noise to a rough picture and let the model finish it.
 - **[Blended Latent Diffusion](https://omriavrahami.com/blended-latent-diffusion-page/)**: put the original back outside the edited region after every step.
 - **[Time-to-Move](https://time-to-move.github.io)**: a crude animation as the draft, with a different noise level per region.
 - **[Code Video Model](https://code-video-model.github.io)**: an agent codes a rough video, and a frozen model follows it. The closest to this repository.
-- **[Latent Space Programming](https://latent-space-programming.github.io)**: an LLM writes code that edits the latent itself, looks at the result, and rewrites it.
 
 More: [135 related papers](RELATED_WORK.md), and [which file uses which idea](docs/details.md#where-each-idea-is-in-the-code).
 
