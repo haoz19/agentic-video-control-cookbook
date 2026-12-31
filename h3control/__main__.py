@@ -21,8 +21,11 @@ import numpy as np
 from .check import check, continue_from, keep_light, match_light, sheet
 from .draft import Draft, smoothstep
 from .overlay import overlay
-from .regions import release_map, tokens_in
+from .regions import release_map, tokens_in, valid_num_frames
 from .video import read_image, read_video, write_image, write_video
+
+PICTURES = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tif", ".tiff"}
+TEXT_ENCODER = 64  # GiB; it has to fit whatever the clip looks like
 
 
 def load_scenes(arg, out, seed=None):
@@ -41,7 +44,8 @@ def load_scenes(arg, out, seed=None):
         if seg.get("text"):
             s["overlay"] = dict(s.get("overlay", {}), text=seg["text"])
         name = "_".join(filter(None, [path.parent.name, path.stem, seg.get("name")]))
-        scenes.append(Scene(name, path.parent, s, Path(out)))
+        source = path.relative_to(Path.cwd()) if path.is_relative_to(Path.cwd()) else path  # what to type for this scene
+        scenes.append(Scene(name, path.parent, s, Path(out), f"{source}:{seg['name']}" if seg.get("name") else str(source)))
         if s["after"] == "previous":
             scenes[-1].after = load_scenes(f"{path}:{segments[len(scenes) - 2]['name']}", out)[0] if seed is not None else scenes[-2]
         elif s["after"]:
@@ -50,13 +54,14 @@ def load_scenes(arg, out, seed=None):
 
 
 class Scene:
-    def __init__(self, name, folder, spec, out):
-        self.name, self.folder, self.spec, self.sample = name, folder, spec, spec["sample"]
+    def __init__(self, name, folder, spec, out, source):
+        self.name, self.folder, self.spec, self.sample, self.source = name, folder, spec, spec["sample"], source
         self.out, self.after, self.tag = out / name, None, f"_s{self.sample['seed']}"
         self.base = load_scenes(folder / spec["base"], out)[0] if spec.get("base") else None
-        self.clips = {k: load_scenes(folder / p, out)[0].clip for k, p in spec.get("clips", {}).items()}
+        self.needs = {k: load_scenes(folder / p, out)[0] for k, p in spec.get("clips", {}).items()}
         if self.base:
-            self.clips["base"] = self.base.clip
+            self.needs["base"] = self.base
+        self.clips = {k: s.clip for k, s in self.needs.items()}
 
     def file(self, kind, ext):
         return self.out / f"{kind}{self.tag}{ext}"
@@ -74,15 +79,81 @@ class Scene:
         """Clips of other scenes that this one starts from: those its program reads, and the one it continues."""
         return [*self.clips.values(), *([self.after.clip] if self.after else [])]
 
+    def missing(self, scenes):
+        """Which of these scenes, and of those they start from, have no finished clip yet, in the order to run them."""
+        out = []
+        for s in scenes:
+            if not s.clip.exists():
+                out += [m for m in s.missing([*s.needs.values(), *([s.after] if s.after else [])]) if m not in out] + [s.source]
+        return list(dict.fromkeys(out))
+
+    def require(self, scenes):
+        first = self.missing(scenes)
+        if first:
+            need = " and ".join(s.source for s in scenes if not s.clip.exists())
+            where = "" if str(self.out.parent) == "out" else f" --out {self.out.parent}"
+            self.stop(
+                f"this needs the finished clip of {need}, and there is none in {self.out.parent}/ yet.\n"
+                f"Make it first, on a machine with the GPU: python -m h3control run {' '.join(first)}{where}"
+            )
+
+    def stop(self, why):
+        raise SystemExit(f"{self.name}: {why}")
+
+    def check_settings(self):
+        """Mistakes in the scene file that can be seen before anything runs."""
+        n, h, w = (self.sample[k] for k in ("frames", "height", "width"))
+        if not valid_num_frames(n):
+            k = max((n - 5) // 17, 1)
+            self.stop(f"\"frames\" is {n}, but MiniMax-H3 takes 17 * k + 5 frames; the nearest are {17 * k + 5} and {17 * k + 22}")
+        if h % 32 or w % 32:
+            self.stop(f"the size is {w} x {h}, but width and height have to be multiples of 32")
+        if self.spec["config"].get("frames", n) != n:
+            self.stop(f"\"frames\" is {self.spec['config']['frames']} in \"config\" and {n} in \"sample\"")
+        for k in ("first", "last"):
+            if self.spec.get(k):
+                have = read_image(self.folder / self.spec[k]).shape[:2]
+                if have != (h, w):
+                    self.stop(f"{self.spec[k]} is {have[1]} x {have[0]}, but \"sample\" asks for {w} x {h}; crop it first (SKILL.md, first frame)")
+
+    def check_draft(self, d):
+        """The draft has to fit the sample, and every region that the scene file names has to exist in it."""
+        want = tuple(self.sample[k] for k in ("frames", "height", "width"))
+        if d.frames.shape[:3] != want or d.labels.shape != want:
+            self.stop(f"the draft is {d.frames.shape[:3]}, sample asks for {want}")
+        try:
+            release_map(d.labels, d.names, self.spec["regions"], self.spec.get("change"))
+        except ValueError as e:
+            self.stop(e)
+        for where, names in (("check", self.spec.get("check", [])), ("overlay.front", self.spec.get("overlay", {}).get("front", []))):
+            if set(names) - set(d.names):
+                self.stop(f"unknown regions {sorted(set(names) - set(d.names))} in \"{where}\"; the draft has {sorted(d.names)}")
+
+    def sources(self):
+        """Files the program can read: code and pictures next to it, and files named in the config, a scene with its pictures."""
+        texts, todo = [], [self.spec["config"]]
+        while todo:
+            v = todo.pop()
+            todo += v.values() if isinstance(v, dict) else v if isinstance(v, list) else []
+            texts += [v] if isinstance(v, str) and len(v) < 200 else []
+        named = {p for t in texts if (p := self.folder / t).is_file()}
+        folders = {self.folder, (self.folder / self.spec["program"]).parent, *(p.parent for p in named if p.suffix == ".json")}
+        beside = {p for f in folders for p in f.iterdir() if p.suffix.lower() in PICTURES | {".py"}}
+        return sorted({p.resolve() for p in named | beside})
+
     def draft(self):
-        """Run the control program, or reuse its result when neither the program nor its input changed."""
-        program = self.folder / self.spec["program"]
-        code = b"".join(p.read_bytes() for p in sorted(program.parent.glob("*.py")))
-        config = json.dumps(self.spec["config"], sort_keys=True).encode()
-        key = hashlib.sha256(code + config + b"".join(p.read_bytes() for p in self.clips.values())).hexdigest()
-        stamp = self.out / "draft.key"
+        """Run the control program, or reuse its result when nothing that it reads has changed."""
+        self.check_settings()
+        self.require(list(self.needs.values()))
+        key = hashlib.sha256(json.dumps(self.spec["config"], sort_keys=True).encode())
+        for p in [*self.sources(), *self.clips.values()]:
+            key.update(p.name.encode() + hashlib.sha256(p.read_bytes()).digest())
+        key, stamp = key.hexdigest(), self.out / "draft.key"
         if stamp.exists() and stamp.read_text() == key:
-            return Draft.load(self.out)
+            d = Draft.load(self.out)
+            self.check_draft(d)
+            return d
+        program = self.folder / self.spec["program"]
         spec = importlib.util.spec_from_file_location(f"program_{self.name}", program)
         module = importlib.util.module_from_spec(spec)
         sys.path.insert(0, str(program.parent))
@@ -90,11 +161,9 @@ class Scene:
         print(f"{self.name}: running {program.name}", flush=True)
         d = module.program(dict(self.spec["config"], **{k: read_video(p) for k, p in self.clips.items()}), self.folder)
         sys.path.remove(str(program.parent))
-        want = tuple(self.sample[k] for k in ("frames", "height", "width"))
-        if d.frames.shape[:3] != want or d.labels.shape != want:
-            raise SystemExit(f"{self.name}: the draft is {d.frames.shape[:3]}, sample asks for {want}")
-        d.save(self.out)
+        d.save(self.out)  # before the check: a wrong region name is no reason to render again
         stamp.write_text(key)
+        self.check_draft(d)
         return d
 
     def job(self, d):
@@ -137,21 +206,35 @@ class Scene:
             write_video(self.file("overlay", ".mp4"), overlay(clip, d, self.spec["overlay"]))
 
 
+def need_gpu(instead):
+    """Stop before the weights are downloaded when this machine cannot use them."""
+    import torch
+
+    if not torch.cuda.is_available():
+        raise SystemExit(f"This step needs an NVIDIA GPU with 80 GB, and PyTorch finds none here. Nothing was downloaded.\n{instead}")
+    card = torch.cuda.get_device_properties(0)
+    if card.total_memory < TEXT_ENCODER * 2**30:
+        raise SystemExit(
+            f"This step needs an NVIDIA GPU with 80 GB. {card.name} has {card.total_memory / 2**30:.0f} GiB, and the text encoder "
+            f"alone takes {TEXT_ENCODER}. Nothing was downloaded.\n{instead}"
+        )
+
+
 def run(scenes):
     """Generate all scenes; those that start from another clip wait until it is there."""
+    need_gpu("The draft can be made and checked without one: python -m h3control draft " + " ".join(dict.fromkeys(s.source for s in scenes)))
+    todo, coming = list(scenes), {s.clip for s in scenes}
+    for s in todo:
+        s.check_settings()
+        s.require([n for n in [*s.needs.values(), *([s.after] if s.after else [])] if n.clip not in coming])
+        if not coming & set(s.clips.values()):
+            s.draft()
     from .model import H3
 
-    model, todo = H3(), list(scenes)
-    for s in todo:
-        if not s.clips:
-            s.draft()
+    model = H3()
     while todo:
         coming = {s.clip for s in todo}
         ready = [s for s in todo if not coming & set(s.waits_for())]
-        for s in ready:
-            missing = [str(c) for c in s.waits_for() if not c.exists()]
-            if missing:
-                raise SystemExit(f"{s.name} starts from {missing[0]}: run that scene first")
         drafts = [s.draft() for s in ready]
         for s, d, clip in zip(ready, drafts, model.generate([s.job(d) for s, d in zip(ready, drafts)])):
             clip = s.polish(clip)
@@ -165,6 +248,7 @@ def run(scenes):
 
 
 def still(prompt, seeds, out):
+    need_gpu("Without one, take a photo or a picture from another tool as the first frame, see SKILL.md.")
     from .model import H3
 
     base = dict(prompt=prompt, frames=22, height=768, width=1344, steps=28)
@@ -186,6 +270,8 @@ def main():
     if a.step == "run":
         return run(scenes)
     for s in scenes:
+        if a.step != "draft":
+            s.require([s])
         d = s.draft()
         if a.step == "draft":
             write_image(s.out / "draft.jpg", sheet(d.frames, d))

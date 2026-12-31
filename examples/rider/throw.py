@@ -27,11 +27,11 @@ class World(flight.Flight):
     """The world of the flight example, seen from a camera that flies straight on."""
 
     def __init__(self, c, folder):
-        home = folder.parent / "flight"
-        base = json.loads((home / "ring.json").read_text())["config"]
+        world = folder / c["world"]
+        base = json.loads(world.read_text())["config"]
         ring = dict(next(m for m in base["landmarks"] if m["kind"] == "ring"), **c["ring"])
         self.cam = c["camera"]
-        super().__init__(dict(base, frames=c["frames"], camera_height=self.cam["height"], landmarks=[ring]), home)
+        super().__init__(dict(base, frames=c["frames"], camera_height=self.cam["height"], landmarks=[ring]), world.parent)
         self.first = read_image(folder / c["first"])[..., :3]
         self.hands = np.zeros_like(self.hands)  # hands are layers of their own here
 

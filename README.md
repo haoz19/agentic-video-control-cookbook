@@ -112,8 +112,7 @@ git clone https://github.com/haoz19/agentic-video-control-cookbook
 cd agentic-video-control-cookbook
 pip install -e . --extra-index-url https://download.pytorch.org/whl/cu128
 
-# without a login, the big download may stop half way
-hf auth login
+hf auth login    # optional
 
 # the rough draft only, no GPU needed
 python -m h3control draft examples/drag/boat.json
@@ -122,12 +121,18 @@ python -m h3control draft examples/drag/boat.json
 python -m h3control run examples/drag/boat.json
 ```
 
+The weights are public and download without a login, but the download may be throttled; before you use them, read the
+[MiniMax-H3 license](https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE), including its regional limits.
+
+Drafts need no GPU, with one exception: `flight/storm.json`, `rider/add.json` and `rider/join.json` start from finished clips,
+so those clips have to be made first.
+
 | | You need |
 |---|---|
 | GPU | one NVIDIA card with 80 GB; the peak we measured is 73.4 GiB |
 | Disk | about 150 GB, the weights are downloaded on the first run |
 | Time | 3 to 6 minutes for a 5-second clip on an H100, plus about 2 minutes to load |
-| Software | Python 3.12 or newer, `ffmpeg`; Blender 4.x for car, chess and walk |
+| Software | Python 3.12 or newer, `ffmpeg`; Blender 4.2 to 4.5 for car, chess and walk |
 
 Expect a few tries: change the seed or a noise value, run again, keep the best. It is not real time.
 

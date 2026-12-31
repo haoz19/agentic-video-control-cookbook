@@ -3,6 +3,7 @@
  "config": {
   "first": "first.png",
   "parts": "parts.png",
+  "world": "../flight/ring.json",
   "frames": 56,
   "camera": {
    "yaw": 4.6,

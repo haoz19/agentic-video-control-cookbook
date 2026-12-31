@@ -2,21 +2,18 @@
 
 cfg["line"]    [[station, offset], ...]  metres along the road, metres right of the centre line
 cfg["drift"]   [[station, degrees], ...] nose turned left of the direction of travel
+cfg["samples"] optional, 48; 4 is enough to check position and timing on a machine without a GPU
 All motion is computed here; blender_scene.py only builds the rough road, sea and car and renders the frames.
 Blender axes: x right, y forward, z up. The numbers under MATCH place this world under the car of the first frame.
 """
-import json
-import os
-import shutil
-import subprocess
 import tempfile
 from pathlib import Path
 
 import cv2
 import numpy as np
 
+from h3control import blender
 from h3control.draft import FPS, Draft, smoothstep
-from h3control.video import read_image
 
 NAMES = dict(road=1, smoke=2, car=3)
 W, H = 1344, 768
@@ -162,26 +159,19 @@ class Smoke:
         return (1 - np.exp(-t * np.clip((n - 0.25) * 2.2, 0.15, 1.6))) * 0.82, n
 
 
-def render(d, frames):
-    blender = os.environ.get("BLENDER") or shutil.which("blender")
-    if not blender:
-        raise SystemExit("this draft is rendered with Blender 4.x: put `blender` on PATH or set BLENDER=/path/to/blender")
+def render(d, frames, samples):
     with tempfile.TemporaryDirectory() as tmp:
         s = np.arange(-18, 150, 0.5)
-        plan = dict(out=tmp, frames=frames, width=W, height=H, focal=MATCH["focal"], station=s.tolist())
+        plan = dict(out=tmp, frames=frames, width=W, height=H, focal=MATCH["focal"], samples=samples, station=s.tolist())
         plan |= {k: d[k].tolist() for k in ("xy", "yaw", "steer", "spin", "cam", "axes")}
         plan["road"], plan["right"] = d["road"].at(s).tolist(), (d["road"].at(s, np.ones(len(s))) - d["road"].at(s)).tolist()
-        Path(tmp, "plan.json").write_text(json.dumps(plan))
-        cmd = [blender, "-b", "--factory-startup", "--python-exit-code", "1", "-P", str(Path(__file__).with_name("blender_scene.py")), "--", f"{tmp}/plan.json"]
-        r = subprocess.run(cmd, capture_output=True, text=True)
-        if r.returncode:
-            raise RuntimeError(r.stdout[-2000:] + r.stderr[-2000:])
-        return np.stack([read_image(f"{tmp}/{k:04d}.png")[..., :3] for k in range(frames)])
+        images = blender.render(Path(__file__).with_name("blender_scene.py"), plan, tmp, [f"{k:04d}.png" for k in range(frames)])
+        return np.stack(images)[..., :3]
 
 
 def program(cfg, folder):
     d, n = drive(cfg), cfg["frames"]
-    frames, labels, smoke = render(d, n), np.zeros((n, H, W), np.uint8), Smoke(d)
+    frames, labels, smoke = render(d, n, cfg.get("samples", 48)), np.zeros((n, H, W), np.uint8), Smoke(d)
     for k in range(n):
         a, noise = smoke.alpha(k + 1)
         dust = np.array([205, 172, 135]) * (0.75 + 0.5 * noise[..., None])

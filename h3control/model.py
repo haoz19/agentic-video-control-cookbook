@@ -31,6 +31,8 @@ from diffusers.modular_pipelines.minimax_h3.before_denoise import (
 from diffusers.modular_pipelines.minimax_h3.encoders import encode_vae_condition, get_qwen3vl_prompt_embeds
 from diffusers.modular_pipelines.minimax_h3.modular_pipeline import audio_latent_num_frames, video_latent_num_frames
 
+from .regions import valid_num_frames
+
 REPO = "MiniMaxAI/MiniMax-H3"
 REVISION = "12253298adb81e36757eabebb81d2ba1c0cc70cc"
 # The repository also holds a second transformer and a second copy in another format; this is the part used here.
@@ -53,11 +55,6 @@ def weights_dir():
     return Path(snapshot_download(REPO, revision=REVISION, allow_patterns=FILES))
 
 
-def valid_num_frames(n):
-    """The video VAE takes 17 * k + 5 frames."""
-    return n >= 22 and (n - 5) % 17 == 0
-
-
 def sigma_grid(steps, start=1.0, warmup=0):
     """Base grid from 1 to 0, before the per-modality shift: `warmup` steps above video noise `start`, `steps` below it.
 
@@ -77,11 +74,13 @@ def _stage(name):
     t = time.time()
     if torch.cuda.is_available():
         torch.cuda.reset_peak_memory_stats()
-    yield
-    gc.collect()
-    peak = torch.cuda.max_memory_allocated() / 2**30
-    torch.cuda.empty_cache()
-    print(f"[{name}] {time.time() - t:.0f} s, peak {peak:.1f} GiB", flush=True)
+    try:
+        yield
+    finally:
+        gc.collect()
+        peak = torch.cuda.max_memory_allocated() / 2**30
+        torch.cuda.empty_cache()
+        print(f"[{name}] {time.time() - t:.0f} s, peak {peak:.1f} GiB", flush=True)
 
 
 class H3:
@@ -129,8 +128,10 @@ class H3:
             c = self.vae.config
             self.lat_mean, self.lat_std = stat(c.latents_mean), stat(c.latents_std)
             self.px_mean, self.px_std = stat(PIXEL_MEAN), stat(PIXEL_STD)
-            yield
-            del self.vae
+            try:
+                yield
+            finally:  # also when the caller stops reading clips early
+                del self.vae
 
     @torch.no_grad()
     def encode_images(self, jobs):

@@ -2,11 +2,8 @@
 
 game.py says where pieces and hand are, blender_scene.py renders them, this file joins them with the backdrop and labels
 every pixel. Nearly all of the picture is held tightly, so that each piece keeps its shape and its square.
+cfg["samples"], optional, is the number of samples per pixel (8).
 """
-import json
-import os
-import shutil
-import subprocess
 import tempfile
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -14,6 +11,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from h3control import blender
 from h3control.draft import Draft
 from h3control.video import read_image
 
@@ -43,9 +41,7 @@ def camera_and_focus(seg, f):
 
 
 def render(seg, samples):
-    blender = os.environ.get("BLENDER") or shutil.which("blender")
-    if not blender:
-        raise SystemExit("this draft is rendered with Blender 4.x: put `blender` on PATH or set BLENDER=/path/to/blender")
+    blender.find_blender()  # the arms take a minute, so look before that
     with tempfile.TemporaryDirectory() as tmp:
         shapes = dict(zip(("knight_v", "knight_f"), knight_head()))
         with ProcessPoolExecutor() as pool:
@@ -59,12 +55,7 @@ def render(seg, samples):
             rows.append(dict(pieces={n: p.tolist() for n, p in seg.pieces(f).items()}, camera=at.tolist(), focus=focus))
         plan = dict(out=tmp, shapes=f"{tmp}/shapes.npz", names=seg.names, side=seg.side, table=TABLE, view=(-BACK).tolist(), lens=LENS,
                     clock=seg.index * (FRAMES - 1), width=W, height=H, samples=samples, frames=rows)  # fmt: skip
-        Path(tmp, "plan.json").write_text(json.dumps(plan))
-        cmd = [blender, "-b", "--factory-startup", "--python-exit-code", "1", "-P", str(Path(__file__).with_name("blender_scene.py"))]
-        r = subprocess.run([*cmd, "--", f"{tmp}/plan.json"], capture_output=True, text=True)
-        if r.returncode:
-            raise SystemExit(f"Blender failed:\n{r.stderr[-3000:]}")
-        rgba = np.stack([read_image(Path(tmp, f"{f:04d}.png")) for f in range(FRAMES)])
+        rgba = np.stack(blender.render(Path(__file__).with_name("blender_scene.py"), plan, tmp, [f"{f:04d}.png" for f in range(FRAMES)]))
         numbers = np.load(f"{tmp}/numbers.npy")
     return rgba, np.stack([cv2.medianBlur(n, 5) for n in numbers])
 

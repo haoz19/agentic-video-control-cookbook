@@ -242,7 +242,7 @@ for action in bpy.data.actions:
 
 # ---------------------------------------------------------------- render
 r, c = scene.render, scene.cycles
-r.engine, c.samples, c.use_denoising, c.denoiser, c.max_bounces, c.sample_clamp_indirect = "CYCLES", 48, True, "OPENIMAGEDENOISE", 5, 4
+r.engine, c.samples, c.use_denoising, c.denoiser, c.max_bounces, c.sample_clamp_indirect = "CYCLES", plan["samples"], True, "OPENIMAGEDENOISE", 5, 4
 prefs = bpy.context.preferences.addons["cycles"].preferences
 for kind in ("CUDA", "METAL", "HIP"):
     try:

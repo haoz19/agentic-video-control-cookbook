@@ -19,6 +19,11 @@ def pool(mask):
     return np.stack(out)
 
 
+def valid_num_frames(n):
+    """The video VAE takes 17 * k + 5 frames."""
+    return n >= 22 and (n - 5) % 17 == 0
+
+
 def tokens_in(frames):
     """How many latent frames lie completely within the first `frames` frames."""
     n = k = 0
@@ -57,13 +62,15 @@ def release_map(labels, names, rules, change=None):
     r = None
     for rule in rules:
         region, noise = rule["region"], float(rule["noise"])
+        if not 0 <= noise <= 1:
+            raise ValueError(f"the noise of {region} is {noise}; it goes from 0 to 1")
         if region == "all":
             r = np.full(pool(labels[..., :] * 0).shape, noise, np.float32)
             continue
         if r is None:
             raise ValueError('the first rule must be {"region": "all", ...}')
         region = [region] if isinstance(region, str) else region
-        unknown = set(region) - set(names)
+        unknown = {*region, *([rule["touching"]] if rule.get("touching") else [])} - set(names)
         if unknown:
             raise ValueError(f"unknown regions {sorted(unknown)}; the draft has {sorted(names)}")
         m = np.isin(labels, [names[n] for n in region])
@@ -73,6 +80,8 @@ def release_map(labels, names, rules, change=None):
         if rule.get("touching"):
             claimed &= pool(labels == names[rule["touching"]]) > 0.45
         r = np.where(claimed, noise, r)
+    if r is None:
+        raise ValueError('there are no region rules; start with {"region": "all", "noise": 0.97}')
     if change:
         f = np.arange(len(labels))
         on = np.clip((f - change["frame"]) / change.get("ramp", 10), 0, 1)

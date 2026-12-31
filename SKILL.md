@@ -23,15 +23,26 @@ This is training-free, explicit-condition video generation. It edits noisy laten
 1. **Turn the sentence into checks.** Write down 2 to 4 things that must be true and can be seen, such as "the car touches
    the left line at 1.5 s" or "exactly one ring, passed through its middle". You will judge every result against them.
 2. **Get a first frame** (1344 x 768): the user's picture, or `python -m h3control still "..." --seeds 0 1 2 3` and pick one.
-   Look at it, and write down pixel positions of the subject, the horizon and anything the path touches.
+   `still` needs the GPU. Without one, use a photo, a CC0 picture or a picture from another tool. Crop it like this:
+   `ffmpeg -i photo.jpg -vf "scale=1344:768:force_original_aspect_ratio=increase,crop=1344:768" -frames:v 1 first.png`
+   Look at it, and write down pixel positions of the subject, the horizon and anything the path touches. Positions count in
+   the full-size picture: if your viewer shows it 1024 wide, multiply what you read by 1344 / 1024.
 3. **Write the draft program.** Copy the closest example:
    - `examples/drag/boat.json`: move cut-out objects over a still picture. No 3D, no Blender, seconds to run. Start here.
+     The top of its `program.py` explains the fields. The first entry of `move` has to be the place where the object already
+     stands: the middle and the bottom of the box around `outline`. Otherwise it jumps in frame 1. The hole that it leaves is
+     filled from the pixels around it, which smears. Better: put a picture without the object next to the scene and name it in
+     `"empty"`. Then look at that spot in the draft.
    - `examples/flight`: a line drawn on the picture becomes a camera flight. NumPy only.
    - `examples/car`: a full 3D scene, needs Blender. For large camera moves with a subject that turns.
    - `examples/walk`: keys and mouse move a walking figure and the camera behind it. Needs Blender.
    - `examples/rider`: add a character in a circled place of a paused clip, then throw something to it. NumPy only.
    - `examples/chess`: a 3D scene with a hand that grips and carries things, and shots that continue each other. Needs Blender.
 4. **`python -m h3control draft my/scene.json`** and open `out/<name>/draft.jpg`. Fix the draft now: this costs no GPU time.
+   `<name>` is folder and file: `examples/drag/boat.json` goes to `out/drag_boat/`. A wrong frame count or region name stops here.
+   Scenes with `base` or `clips` (`flight/storm.json`, `rider/add.json`, `rider/join.json`) need the finished clip of another
+   scene even for the draft; the message says which one to run first. Blender examples need Blender 4.2 to 4.5 and are slow
+   without a GPU: lower `samples` in `config` to look at position and timing (times in `docs/details.md`).
    Position, size, timing and occlusion must be right. Frame 0 must match the first frame in place, size and light.
 5. **Set the region noise** (table below) and write the prompt.
 6. **`python -m h3control run my/scene.json --seeds 1 2`**. About 5 minutes per clip on an H100.
@@ -57,7 +68,8 @@ def program(cfg, folder):          # cfg is "config" from scene.json, folder is 
 
 - `frames` (F, H, W, 3) uint8. F is 17k + 5: 90 (3.8 s), 107 (4.5 s), **124 (5.2 s)**. H and W are multiples of 32.
 - `labels` (F, H, W) uint8 and `names` `{"car": 3}`: which pixels belong to which region. Unlabelled pixels are background.
-- `path`, optional: per frame, the control line as that frame sees it. Used for the overlay and the sheet only.
+- `path`, optional: the control line as each frame sees it, one list per frame: `[[path frame, x, y], ...]`, where `path frame` is
+  the frame at which that point is reached. Leave out the part that is already behind. Used for the overlay and the sheet only.
 - `tracks`, optional: `{"car": [[frame, x, y], ...]}`, for your own checks.
 - `inputs`, optional: per frame `{"keys": ["W"], "mouse": [0.5, 0]}`, when a list of key presses drives the motion. Shown in the overlay.
 
@@ -85,7 +97,7 @@ contain anything that should not be in the video: a leftover patch is painted as
 
 - `last`: optional last frame, given to the model like the first.
 - `segments`: several linked shots in one file, see `examples/chess/game.json`. Each entry has a `name` and its own `config`,
-  `seed`, `text` and `act`; `{text}` and `{act}` in the prompt are replaced. `"after": "previous"` starts a shot on the last
+  `seed`, `text`, `act` and `keep`; `{text}`, `{act}` and `{keep}` in the prompt are replaced by them. `"after": "previous"` starts a shot on the last
   frame of the one before and matches its brightness. `game.json:2_Qe6` runs one of them.
 - `"overlap": 17` in a segment, together with `"after": "previous"`, makes one long shot out of several, see
   `examples/walk/walk.json`. The segment repeats that many last frames of the one before, so its draft must start that much
@@ -100,6 +112,8 @@ contain anything that should not be in the video: a leftover patch is painted as
   `"touching": "hand"` limits a rule to tokens where that other region lies too, for a hand that holds something.
 - `change`: `{"frame": 30, "ramp": 10, "before": 0.3}` keeps the draft almost untouched before that frame. For edits of an
   existing clip that start in the middle.
+- `overlay`: `line` draws the path, `colour` is `[r, g, b]`, `front` lists the regions that the line passes behind (default: all).
+  `text` is the instruction and `text_at` the frame at which it is sent; without it, it is typed before the clip starts.
 - `steps`: 14 is enough to judge a setting, 28 for the final clip. `warmup`: 3 or 4.
 
 ### Region noise
@@ -149,7 +163,8 @@ The short sentence of the user goes to `overlay.text`; the model gets the full p
 | Strange new object | something in the draft suggests it: look at that spot in `draft.mp4` |
 | A landmark comes back after the camera has passed it | say in the prompt that it lies behind the camera and what is ahead instead; background noise 0.01 lower; another seed |
 | Everything soft | 28 steps; do not repair a finished clip with a second pass at 0.8, that blurred it in our tests |
-| Out of memory | one 80 GB card is needed at 1344 x 768 x 124; use fewer frames (90) or 1152 x 640 |
+| Out of memory at `[text encoder]` | it needs about 64 GiB whatever the clip looks like; fewer frames do not help. Free the card or use an 80 GB one |
+| Out of memory at `[video model]` | fewer frames help a little: 68.6 GiB with 124 frames, 65.1 with 56, 63.0 with 22 |
 
 ## Say it honestly
 

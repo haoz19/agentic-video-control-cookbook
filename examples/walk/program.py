@@ -2,17 +2,15 @@
 
 motion.py turns the input into a path, a camera and footprints, person.py puts a body on the footprints, blender_scene.py
 renders the scene. A long walk is generated in overlapping parts; "start" is the frame at which this part begins.
+cfg["samples"] (32) and cfg["percent"] (75, the size of the render) are optional; lower ones are faster.
 """
-import json
-import os
-import shutil
-import subprocess
 import tempfile
 from pathlib import Path
 
 import cv2
 import numpy as np
 
+from h3control import blender
 from h3control.draft import Draft, smooth
 from h3control.video import read_image
 
@@ -24,9 +22,7 @@ NAMES = dict(walker=1, legs=2)
 
 
 def render(cfg, walk, frames):
-    blender = os.environ.get("BLENDER") or shutil.which("blender")
-    if not blender:
-        raise SystemExit("this draft is rendered with Blender 4.x: put `blender` on PATH or set BLENDER=/path/to/blender")
+    blender.find_blender()  # the figure takes a while, so look before that
     with tempfile.TemporaryDirectory() as tmp:
         arrays = {}
         for name, (vertices, faces) in animate(walk).items():
@@ -35,12 +31,8 @@ def render(cfg, walk, frames):
         np.savez(f"{tmp}/walker.npz", **arrays)
         plan = dict(out=tmp, walker=f"{tmp}/walker.npz", camera=walk.camera.tolist(), yaw=walk.yaw.tolist(), pitch=walk.pitch.tolist(),
                     path=walk.at.tolist(), focal=FOCAL, width=W, height=H, samples=cfg.get("samples", 32), percent=cfg.get("percent", 75), exposure=0.45, frames=frames)  # fmt: skip
-        Path(tmp, "plan.json").write_text(json.dumps(plan))
-        cmd = [blender, "-b", "--factory-startup", "--python-exit-code", "1", "-P", str(Path(__file__).with_name("blender_scene.py"))]
-        r = subprocess.run([*cmd, "--", f"{tmp}/plan.json"], capture_output=True, text=True)
-        if r.returncode:
-            raise SystemExit(f"Blender failed:\n{r.stdout[-1500:]}\n{r.stderr[-3000:]}")
-        images = np.stack([cv2.resize(read_image(Path(tmp, f"{f:04d}.png"))[..., :3], (W, H), interpolation=cv2.INTER_CUBIC) for f in frames])
+        images = blender.render(Path(__file__).with_name("blender_scene.py"), plan, tmp, [f"{f:04d}.png" for f in frames])
+        images = np.stack([cv2.resize(i[..., :3], (W, H), interpolation=cv2.INTER_CUBIC) for i in images])
         labels = np.stack([cv2.resize(m, (W, H), interpolation=cv2.INTER_NEAREST) for m in np.load(f"{tmp}/labels.npy")])
     return images, labels
 
