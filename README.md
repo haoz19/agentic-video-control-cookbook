@@ -2,7 +2,7 @@
 
 **Training-free recipes for explicit video control: draw a path, type a line, press a key. Your coding agent does the rest.**
 
-Our unofficial take on [Latent Space Programming (LSP)](https://latent-space-programming.github.io), running on MiniMax-H3. Not affiliated with the LSP authors.
+Our unofficial take on [Latent Space Programming (LSP)](https://latent-space-programming.github.io), running on MiniMax-H3.
 
 ![Same first frame, two drawn lines, two flights](assets/flight.gif)
 
@@ -15,9 +15,11 @@ them into examples that your coding agent can run and change. [Where the ideas c
 the work behind each one.
 
 The weights of the video model stay as they are, and the video is controlled with conditions a person can read: a trajectory,
-a mask, a rough draft video, a prompt. In [Latent Space Programming](https://latent-space-programming.github.io) (LSP, by
-Jaiswal, Bagchi, Hebert and Pathak) a language model writes these conditions as a program, looks at the result and rewrites
-it. [`SKILL.md`](SKILL.md) lets your own agent work in that way here.
+a mask, a rough draft video, a prompt.
+
+[Latent Space Programming](https://latent-space-programming.github.io) (LSP) is by Jaiswal, Bagchi, Hebert and Pathak.
+LSP's twist: an LLM writes code that edits the latent itself, looks at the result, and rewrites it.
+[`SKILL.md`](SKILL.md) gives your own agent the same loop here: write a draft and its noise levels, look at the result, rewrite.
 
 LSP's paper and code were not public when we last looked, on 2026-12-31. We know it from its project page, and nothing of
 theirs is used here: no code, images or videos.
@@ -110,7 +112,7 @@ None of this is new. These are the works whose ideas are in the code, and where 
 | [Blended Latent Diffusion](https://omriavrahami.com/blended-latent-diffusion-page/) ([paper](https://arxiv.org/abs/2206.02779), [code](https://github.com/omriav/blended-latent-diffusion)) | after each step, put the noised original back outside the region that is edited | the reset in `h3control/model.py` |
 | [Time-to-Move](https://time-to-move.github.io) ([paper](https://arxiv.org/abs/2511.08633), [code](https://github.com/time-to-move/TTM)) | a crude animation as the draft, with a different noise level where the motion must be exact | `h3control/regions.py`; close to its dual-clock denoising, with one level for each region of the scene instead of two |
 | [Code Video Model](https://code-video-model.github.io) ([paper](https://code-video-model.github.io/tech_report.pdf), [code](https://github.com/code-video-model/CodeVideoModel)) | an agent writes a program that renders a rough video, and the model follows it only in the early steps | the `program.py` of each example; theirs is given to the model as a reference video, ours as noised latents |
-| [Latent Space Programming](https://latent-space-programming.github.io) ([post](https://x.com/deepakpathak/status/2138320054005686614); paper and code not out yet) | a language model writes the control as a program, looks at the result and rewrites it | the loop in [`SKILL.md`](SKILL.md) |
+| [Latent Space Programming](https://latent-space-programming.github.io) ([post](https://x.com/deepakpathak/status/2138320054005686614); paper and code not out yet) | an LLM writes code that edits the latent itself, looks at the result, and rewrites it | the write, look, rewrite loop in [`SKILL.md`](SKILL.md) |
 
 ### Compared with Latent Space Programming
 

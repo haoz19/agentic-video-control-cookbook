@@ -12,7 +12,7 @@ We call this family **training-free, explicit-condition generation**.
 - **Explicit condition:** you steer with things a person can read, such as a path, a mask, a depth map or a rough draft.
 - **The latent is fairly explicit too.** It is a matrix you can look at, and each position in it matches a patch of pixels. That is why moving, masking or repainting part of a latent does roughly the same to the picture.
 
-LSP adds a twist: an LLM writes those conditions as code, looks at the result, and rewrites them.
+LSP's twist: an LLM writes code that edits the latent itself, looks at the result, and rewrites it.
 
 ## What our demos use
 

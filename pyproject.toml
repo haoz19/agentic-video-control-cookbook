@@ -1,7 +1,7 @@
 [project]
 name = "agentic-video-control-cookbook"
 version = "0.1.0"
-description = "Training-free recipes for explicit video control. Our unofficial take on Latent Space Programming (LSP), running on MiniMax-H3. Not affiliated with the LSP authors."
+description = "Training-free recipes for explicit video control. Our unofficial take on Latent Space Programming (LSP), running on MiniMax-H3."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"

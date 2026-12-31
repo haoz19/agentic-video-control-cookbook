@@ -1,11 +1,11 @@
 ---
 name: agentic-video-control-cookbook
-description: Turn one sentence about a video ("the car takes the inside line, then drifts", "fly through the ring") into a control program for MiniMax-H3, run it, check the result and revise it. Use when a user wants a generated video in which a path, camera move, timing or mid-shot change has to be exact. Unofficial, not from the authors of Latent Space Programming.
+description: Turn one sentence about a video ("the car takes the inside line, then drifts", "fly through the ring") into a control program for MiniMax-H3, run it, check the result and revise it. Use when a user wants a generated video in which a path, camera move, timing or mid-shot change has to be exact.
 ---
 
 # Write the control program, run it, look, revise
 
-Our unofficial take on [Latent Space Programming (LSP)](https://latent-space-programming.github.io), running on MiniMax-H3. Not affiliated with the LSP authors.
+Our unofficial take on [Latent Space Programming (LSP)](https://latent-space-programming.github.io), running on MiniMax-H3.
 
 You are the programmer in the loop. The user says what should happen; you write three things, run them, look at the
 result, and change them until it is right. The weights of the video model never change.
