@@ -7,7 +7,7 @@
 
 Runs on [MiniMax-H3](https://github.com/MiniMax-AI/MiniMax-H3).
 
-[Quick start](#quick-start) · [Recipes](#recipes) · [132 related papers](RELATED_WORK.md)
+[Quick start](#quick-start) · [Recipes](#recipes) · [134 related papers](RELATED_WORK.md)
 
 ## Recipes
 
@@ -144,7 +144,7 @@ This is a collection of existing training-free methods, not a new one and not a 
 - **[Code Video Model](https://code-video-model.github.io)**: an agent codes a rough video, and a frozen model follows it. The closest to this repository.
 - **[Latent Space Programming](https://latent-space-programming.github.io)**: an LLM writes code that edits the latent itself, looks at the result, and rewrites it.
 
-More: [132 related papers](RELATED_WORK.md), and [which file uses which idea](docs/details.md#where-each-idea-is-in-the-code).
+More: [134 related papers](RELATED_WORK.md), and [which file uses which idea](docs/details.md#where-each-idea-is-in-the-code).
 
 ## License
 

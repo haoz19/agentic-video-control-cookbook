@@ -1,6 +1,6 @@
 # Related work
 
-The [Agentic Video Control Cookbook](README.md) puts existing methods together as examples your agent can run. This page lists 132 papers on the same idea: control a generator with conditions you can read. 97 of them need no training for that control. 29 do, and they are listed separately. The other 6 are benchmarks and a previz system.
+The [Agentic Video Control Cookbook](README.md) puts existing methods together as examples your agent can run. This page lists 134 papers on the same idea: control a generator with conditions you can read. 97 of them need no training for that control. 31 do, and they are listed separately. The other 6 are benchmarks and a previz system.
 
 ## Why "explicit"?
 
@@ -199,7 +199,7 @@ Code as Memory, in the next table, also works this way.
 
 ## Methods that train for the control
 
-These also use explicit conditions, but the model that reads them was trained or fine-tuned for it.
+These also use explicit conditions, but the model that reads them was trained or fine-tuned for it. GPT4Motion, World Before Pixels and FreeOrbit4D train nothing themselves; they use such a model as it is.
 
 ### An LLM plans, a trained model renders
 
@@ -244,6 +244,8 @@ These also use explicit conditions, but the model that reads them was trained or
 | **[Diffusion as Shader](https://arxiv.org/abs/2501.03847)**<br>Zekai Gu et al., 2025-01 | video | 3D tracking video | [@YuanLiu41955461](https://x.com/YuanLiu41955461/status/1876992624864997730) |
 | **[Go-with-the-Flow](https://arxiv.org/abs/2501.08331)**<br>Ryan Burgert et al., 2025-01 | video | noise warped along optical flow | [@realNingYu](https://x.com/realNingYu/status/1905710988843983162) |
 | **[VACE](https://arxiv.org/abs/2503.07598)**<br>Zeyinzi Jiang et al., 2025-03 | video | depth, pose, mask, reference images | – |
+| **[FreeOrbit4D](https://arxiv.org/abs/2601.18993)**<br>Wei Cao et al., 2026-01 | video | source video, new camera path (rebuilt in 4D, then given to VACE as depth, with no further training) | [@vveicao](https://x.com/vveicao/status/2038843827906122170) |
+| **[4Director](https://arxiv.org/abs/2610.02160)**<br>Wei Cao et al., 2026-10 | video | image, 3D paths for the camera and each object (rendered as depth for a trained adapter) | [@vveicao](https://x.com/vveicao/status/2105855449421758690) |
 
 ## Benchmarks and previz systems
 
