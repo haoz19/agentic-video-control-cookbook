@@ -62,8 +62,6 @@ Inputs are scripted, not played live.
 <b><a href="examples/chess/game.json">Keep going</a></b><br>Ten linked shots, seven moves.<br>This is the last one: checkmate.</td></tr></table>
 <br clear="all">
 
-Coming next: wake a stone eagle by circling it, then fly it with WASD.
-
 ## Why
 
 A video model can already generate endless variations of a scene. It just doesn't know which one you want. Telling it is
