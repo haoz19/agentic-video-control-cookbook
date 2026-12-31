@@ -62,6 +62,8 @@ python -m h3control run $G:1_Rd1 $G:2_Qe6 $G:3a_take $G:3b_Bxd7
 | [`chess`](examples/chess) | a list of moves; the last frame of a shot is the first frame of the next | Blender |
 | [`drag`](examples/drag) | a cut-out object moved along a line, the template for new ideas | OpenCV |
 
+Examples for keyboard and mouse control, adding a teammate and throwing the ball are being cleaned up and will follow soon.
+
 Measured on one H100 with 80 GB, for a clip of 1344 x 768 and 124 frames (5.2 s):
 
 | | |
