@@ -19,6 +19,17 @@ def pool(mask):
     return np.stack(out)
 
 
+def tokens_in(frames):
+    """How many latent frames lie completely within the first `frames` frames."""
+    n = k = 0
+    while k + SPAN[n % 5] <= frames:
+        k += SPAN[n % 5]
+        n += 1
+    if k != frames:
+        raise ValueError(f"{frames} frames end inside a latent frame; use 1, 5, 9, 13, 17, 18, 22, 26, 30, 34, ...")
+    return n
+
+
 def _grown(mask, grow, hull):
     """Dilate by `grow` pixels, after filling the convex hull of each frame if asked."""
     out = mask.astype(np.uint8)

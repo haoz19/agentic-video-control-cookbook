@@ -1,0 +1,93 @@
+{
+ "program": "program.py",
+ "config": {
+  "length": 282,
+  "first": "first.png",
+  "keys": [
+   ["W", 6, 51],
+   ["A", 50, 103],
+   ["D", 102, 136],
+   ["W", 135, 281],
+   ["Shift", 160, 281]
+  ],
+  "mouse": [
+   [138, 163, -130, 0],
+   [216, 255, 470, -24]
+  ],
+  "mouse_speed": 0.0012,
+  "pitch": -0.094,
+  "walk": 1.4,
+  "run": 4.4,
+  "distance": 2.98,
+  "shoulder": -0.27,
+  "height": 1.4
+ },
+ "first": "first.png",
+ "prompt": "{act} There is exactly one person. The feet plant firmly on the wet stone, the two legs stay clearly separate, only two booted legs show below the cloak and the hands are empty, the wool cloak swings with real weight. The columns, walls and arch are solid stone and keep exactly the same shape as the camera moves. Blockbuster fantasy film, live-action, 35mm anamorphic lens, volumetric light, natural motion blur, rich contrast, photorealistic, one continuous shot, no cuts, no text.",
+ "regions": [
+  {"region": "all", "noise": 0.9},
+  {"region": ["walker", "legs"], "noise": 0.9, "cover": 0.06},
+  {"region": "legs", "noise": 0.82, "cover": 0.1}
+ ],
+ "sample": {
+  "steps": 28,
+  "warmup": 4,
+  "height": 768,
+  "width": 1344
+ },
+ "overlay": {
+  "keys": true
+ },
+ "segments": [
+  {
+   "name": "1_walk",
+   "seed": 20,
+   "config": {
+    "start": 0,
+    "frames": 124
+   },
+   "sample": {
+    "frames": 124
+   },
+   "act": "Third-person tracking shot. The camera follows a lone adult traveler with realistic tall proportions, seen strictly from behind, full body from head to boots in the frame. Loose strands of dark brown hair escape from a rough knot and catch the light. The traveler wears a heavy deep-crimson wool cloak, old and travel-worn, coarse woven fibres, deep natural folds, a frayed muddy hem, aged leather straps and brass buckles across the shoulders, a small scuffed leather backpack with a rolled grey blanket on top, dark trousers and tall cracked brown leather boots. Colossal ancient stone ruins reclaimed by the forest: massive weathered fluted columns with chipped edges and lichen on the left, a towering wall of huge carved blocks on the right hung with ivy, moss and ferns, wet flagstones with shallow puddles that mirror the light, scattered fallen leaves. Early dawn. A low sun outside the frame on the left sends warm golden shafts of light slanting between the columns through drifting mist, raking across the wet stone and catching one side of the traveler's cloak, hair and pack; everything out of the sun falls into deep cool blue-green shadow. In the distance, through a great round stone archway, a tall white waterfall drops down a sunlit cliff into a glowing golden valley full of mist. The traveler stands for a moment, then walks straight ahead beside a wide dark puddle, then turns and walks to the left behind the puddle toward the nearest column, then turns and walks to the right, away from the column. The camera glides along right behind at the same distance, looking toward the arch the whole time. The wool cloak sways and folds with every step, loose hair stirs, the backpack and the rolled blanket stay firmly strapped and keep their shape."
+  },
+  {
+   "name": "2_run",
+   "after": "previous",
+   "overlap": 17,
+   "seed": 30,
+   "config": {
+    "start": 107,
+    "frames": 107
+   },
+   "sample": {
+    "frames": 107
+   },
+   "act": "Third-person tracking shot. The camera follows a lone adult traveler with realistic tall proportions, seen strictly from behind, full body from head to boots in the frame. Loose strands of dark brown hair escape from a rough knot and catch the light. The traveler wears a heavy deep-crimson wool cloak, old and travel-worn, coarse woven fibres, deep natural folds, a frayed muddy hem, aged leather straps and brass buckles across the shoulders, a small scuffed leather backpack with a rolled grey blanket on top, dark trousers and tall cracked brown leather boots. Colossal ancient stone ruins reclaimed by the forest: massive weathered fluted columns with chipped edges and lichen on the left, a towering wall of huge carved blocks on the right hung with ivy, moss and ferns, wet flagstones with shallow puddles that mirror the light, scattered fallen leaves. Early dawn. A low sun outside the frame on the left sends warm golden shafts of light slanting between the columns through drifting mist, raking across the wet stone and catching one side of the traveler's cloak, hair and pack; everything out of the sun falls into deep cool blue-green shadow. In the distance, through a great round stone archway, a tall white waterfall drops down a sunlit cliff into a glowing golden valley full of mist. The traveler finishes a few steps to the right, turns toward the great arch, walks, then suddenly breaks into a fast full run straight at the archway: long powerful strides, knees driving, boots splashing through the shallow puddles. The camera chases right behind. The crimson cloak lifts off the back of the legs and streams out behind in the wind, loose hair flies, the backpack and the rolled grey blanket stay firmly strapped and keep their shape. As the traveler nears the arch, warm golden light pours over the cloak, the pack and the hair.",
+   "regions": [
+    {"region": "all", "noise": 0.9},
+    {"region": ["walker", "legs"], "noise": 0.86, "cover": 0.06},
+    {"region": "legs", "noise": 0.8, "cover": 0.1}
+   ]
+  },
+  {
+   "name": "3_valley",
+   "after": "previous",
+   "overlap": 22,
+   "seed": 51,
+   "config": {
+    "start": 192,
+    "frames": 90
+   },
+   "sample": {
+    "frames": 90
+   },
+   "act": "Third-person tracking shot. The camera chases right behind a lone adult traveler with realistic tall proportions, seen strictly from behind, full body from head to boots in the frame. Loose strands of dark brown hair escape from a rough knot and catch the light. The traveler wears a heavy deep-crimson wool cloak, old and travel-worn, coarse woven fibres, deep natural folds, a frayed muddy hem, aged leather straps and brass buckles across the shoulders, a small scuffed leather backpack with a rolled grey blanket on top, dark trousers and tall cracked brown leather boots. The traveler runs at full speed out of a dark stone archway into brilliant golden morning sunlight, the crimson cloak lifted high and streaming behind, loose hair flying. The camera bursts out through the arch and swings quickly to the right, and an immense valley opens up: a tall white waterfall thundering down a sunlit cliff on the left, a colossal terraced stone temple half swallowed by jungle on the right, a shining river far below, layers of forest and mist glowing gold into the distance under a wide clear luminous sky. Bright, vast, airy, high-key daylight, crisp far detail. The traveler keeps running across broad sunlit flagstones with puddles that mirror the sky, warm sun falling full on the cloak, the pack and the hair. The backpack and the rolled grey blanket stay firmly strapped and keep their shape.",
+   "regions": [
+    {"region": "all", "noise": 0.93},
+    {"region": ["walker", "legs"], "noise": 0.86, "cover": 0.06},
+    {"region": "legs", "noise": 0.78, "cover": 0.1}
+   ]
+  }
+ ]
+}

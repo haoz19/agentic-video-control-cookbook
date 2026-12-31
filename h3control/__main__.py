@@ -18,10 +18,10 @@ from pathlib import Path
 
 import numpy as np
 
-from .check import check, keep_light, match_light, sheet
+from .check import check, continue_from, keep_light, match_light, sheet
 from .draft import Draft, smoothstep
 from .overlay import overlay
-from .regions import release_map
+from .regions import release_map, tokens_in
 from .video import read_image, read_video, write_image, write_video
 
 
@@ -32,9 +32,10 @@ def load_scenes(arg, out, seed=None):
     spec = json.loads(path.read_text())
     segments, scenes = spec.pop("segments", [{}]), []
     for seg in segments:
-        s = dict(spec, config=dict(spec["config"], **seg.get("config", {})), sample=dict(spec["sample"]))
+        s = dict(spec, config=dict(spec["config"], **seg.get("config", {})), sample=dict(spec["sample"], **seg.get("sample", {})))
         s["sample"]["seed"] = seed if seed is not None else seg.get("seed", s["sample"].get("seed", 0))
-        s["after"] = seg.get("after")
+        s["after"], s["overlap"] = seg.get("after", s.get("after")), seg.get("overlap", 0)
+        s["regions"] = seg.get("regions", s["regions"])
         for k in ("text", "act", "keep"):
             s["prompt"] = s["prompt"].replace(f"{{{k}}}", seg.get(k, "")).strip()
         if seg.get("text"):
@@ -43,6 +44,8 @@ def load_scenes(arg, out, seed=None):
         scenes.append(Scene(name, path.parent, s, Path(out)))
         if s["after"] == "previous":
             scenes[-1].after = load_scenes(f"{path}:{segments[len(scenes) - 2]['name']}", out)[0] if seed is not None else scenes[-2]
+        elif s["after"]:
+            scenes[-1].after = load_scenes(path.parent / s["after"], out)[0]
     return [s for s in scenes if not only or s.name.endswith("_" + only)]
 
 
@@ -51,6 +54,9 @@ class Scene:
         self.name, self.folder, self.spec, self.sample = name, folder, spec, spec["sample"]
         self.out, self.after, self.tag = out / name, None, f"_s{self.sample['seed']}"
         self.base = load_scenes(folder / spec["base"], out)[0] if spec.get("base") else None
+        self.clips = {k: load_scenes(folder / p, out)[0].clip for k, p in spec.get("clips", {}).items()}
+        if self.base:
+            self.clips["base"] = self.base.clip
 
     def file(self, kind, ext):
         return self.out / f"{kind}{self.tag}{ext}"
@@ -59,16 +65,21 @@ class Scene:
     def clip(self):
         return self.file("clip", ".mp4")
 
+    def whole(self, kind):
+        """This clip (or its overlay) together with all those that it continues with an overlap."""
+        video, n = read_video(self.file(kind, ".mp4")), self.spec["overlap"]
+        return np.concatenate([self.after.whole(kind)[:-n], video]) if n else video
+
     def waits_for(self):
-        """Clips of other scenes that this one starts from: the clip it edits, or the one it continues."""
-        return [s.clip for s in (self.base, self.after) if s]
+        """Clips of other scenes that this one starts from: those its program reads, and the one it continues."""
+        return [*self.clips.values(), *([self.after.clip] if self.after else [])]
 
     def draft(self):
         """Run the control program, or reuse its result when neither the program nor its input changed."""
         program = self.folder / self.spec["program"]
         code = b"".join(p.read_bytes() for p in sorted(program.parent.glob("*.py")))
         config = json.dumps(self.spec["config"], sort_keys=True).encode()
-        key = hashlib.sha256(code + config + (self.base.clip.read_bytes() if self.base else b"")).hexdigest()
+        key = hashlib.sha256(code + config + b"".join(p.read_bytes() for p in self.clips.values())).hexdigest()
         stamp = self.out / "draft.key"
         if stamp.exists() and stamp.read_text() == key:
             return Draft.load(self.out)
@@ -77,7 +88,7 @@ class Scene:
         sys.path.insert(0, str(program.parent))
         spec.loader.exec_module(module)
         print(f"{self.name}: running {program.name}", flush=True)
-        d = module.program(dict(self.spec["config"], **({"base": read_video(self.base.clip)} if self.base else {})), self.folder)
+        d = module.program(dict(self.spec["config"], **{k: read_video(p) for k, p in self.clips.items()}), self.folder)
         sys.path.remove(str(program.parent))
         want = tuple(self.sample[k] for k in ("frames", "height", "width"))
         if d.frames.shape[:3] != want or d.labels.shape != want:
@@ -94,14 +105,20 @@ class Scene:
             if self.spec.get(k):
                 job[k] = read_image(self.folder / self.spec[k])[..., :3]
         if self.after:
-            job["first"] = read_video(self.after.clip)[-1]
+            before, n = read_video(self.after.clip), self.spec["overlap"]
+            job["first"] = before[-max(n, 1)]
+            if n:  # the finished frames are given as they are, so the model sees how everything moves
+                job["draft"] = np.concatenate([before[-n:], d.frames[n:]])
+                release[: tokens_in(n)] = 0
         return job
 
     def polish(self, clip):
         """Small repairs of light and joints; the picture itself is not touched."""
         if self.spec.get("keep_light"):
             clip = keep_light(clip)
-        if self.after:
+        if self.after and self.spec["overlap"]:
+            clip = continue_from(clip, read_video(self.after.clip)[-self.spec["overlap"] :])
+        elif self.after:
             clip = match_light(clip, read_video(self.after.clip)[-1])
         if self.base and self.spec.get("change"):  # before the change, the clip that is edited stays as it is
             old, at = read_video(self.base.clip), self.spec["change"]["frame"]
@@ -126,7 +143,7 @@ def run(scenes):
 
     model, todo = H3(), list(scenes)
     for s in todo:
-        if not s.base:
+        if not s.clips:
             s.draft()
     while todo:
         coming = {s.clip for s in todo}
@@ -141,6 +158,9 @@ def run(scenes):
             write_video(s.clip, clip)
             s.finish(clip, d)
             s.draw(clip, d)
+            if s.spec["overlap"]:
+                write_video(s.file("film", ".mp4"), s.whole("clip"))
+                write_video(s.file("film_overlay", ".mp4"), s.whole("overlay"))
         todo = [s for s in todo if s not in ready]
 
 

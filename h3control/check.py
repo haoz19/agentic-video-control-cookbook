@@ -74,6 +74,23 @@ def match_light(clip, previous):
     return out
 
 
+def continue_from(clip, before):
+    """`clip` repeats the last frames of a finished clip: match its light there, then fade over from one to the other."""
+    n = len(before)
+    fade = ((np.arange(n) + 1) / (n + 1))[:, None, None, None].astype(np.float32)
+    out = clip.copy()
+    for c in range(3):  # each grey level gets the change that it needs in the repeated frames
+        have, want = clip[1:n, ::2, ::2, c].ravel(), before[1:n, ::2, ::2, c].ravel().astype(np.float32)
+        count = np.bincount(have, minlength=256)
+        shift = np.bincount(have, want - have, 256) / np.maximum(count, 1)
+        near = lambda x: cv2.GaussianBlur(x.astype(np.float64)[:, None], (1, 41), 0)[:, 0]
+        shift = near(shift * count) / (near(count) + 1e-6)
+        table = np.maximum.accumulate(np.arange(256) + np.clip(shift, -20, 20))
+        out[..., c] = np.clip(table, 0, 255).round().astype(np.uint8)[clip[..., c]]
+    out[:n] = (before * (1 - fade) + out[:n] * fade + 0.5).astype(np.uint8)
+    return out
+
+
 def check(clip, draft, regions=()):
     """Returns (report dict, contact sheet)."""
     report, notes = {}, []

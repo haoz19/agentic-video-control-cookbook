@@ -94,18 +94,18 @@ def draw_prompt(img, text, shown, colour, cursor=True):
 def draw_keys(img, state, colour):
     """state: {"keys": ["W", ...], "mouse": [dx, dy]}, dx and dy between -1 and 1."""
     h, w = img.shape[:2]
-    k, gap, x0, y1 = round(h * 0.078), round(h * 0.008), round(h * 0.05), round(h * 0.87)
-    place = {"W": (1, -1), "A": (0, 0), "S": (1, 0), "D": (2, 0)}
-    boxes = {n: (x0 + c * (k + gap), y1 + r * (k + gap)) for n, (c, r) in place.items()}
+    k, gap, x0, y1 = round(h * 0.078), round(h * 0.008), round(h * 0.05), round(h * 0.785)
+    place = {"W": (1, -1), "A": (0, 0), "S": (1, 0), "D": (2, 0), "Shift": (0, 1)}
+    boxes = {n: (x0 + c * (k + gap), y1 + r * (k + gap), 2 * k + gap if n == "Shift" else k) for n, (c, r) in place.items()}
     mx, my = x0 + 4.1 * (k + gap), y1 + 0.1 * k
-    for x, y in boxes.values():
-        img = panel(img, [x, y, x + k, y + k], k * 0.22)
+    for x, y, wide in boxes.values():
+        img = panel(img, [x, y, x + wide, y + k], k * 0.22)
     im = Image.fromarray(img)
     d = ImageDraw.Draw(im)
-    for n, (x, y) in boxes.items():
+    for n, (x, y, wide) in boxes.items():
         on = n in state["keys"]
-        d.rounded_rectangle([x, y, x + k, y + k], k * 0.22, fill=tuple(colour) if on else None, outline=(255, 255, 255), width=2)
-        d.text((x + k / 2, y + k / 2), n, font=font(round(k * 0.5)), fill=INK if on else (245, 247, 250), anchor="mm")
+        d.rounded_rectangle([x, y, x + wide, y + k], k * 0.22, fill=tuple(colour) if on else None, outline=(255, 255, 255), width=2)
+        d.text((x + wide / 2, y + k / 2), n, font=font(round(k * (0.5 if len(n) == 1 else 0.36))), fill=INK if on else (245, 247, 250), anchor="mm")
     dx, dy = state.get("mouse", (0, 0))
     moving = abs(dx) + abs(dy) > 0.02
     cx, cy, line = mx + dx * k * 0.35, my + dy * k * 0.35, tuple(colour) if moving else (255, 255, 255)

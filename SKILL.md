@@ -28,6 +28,7 @@ This is training-free, explicit-condition video generation. It edits noisy laten
    - `examples/drag/boat.json`: move cut-out objects over a still picture. No 3D, no Blender, seconds to run. Start here.
    - `examples/flight`: a line drawn on the picture becomes a camera flight. NumPy only.
    - `examples/car`: a full 3D scene, needs Blender. For large camera moves with a subject that turns.
+   - `examples/walk`: keys and mouse move a walking figure and the camera behind it. Needs Blender.
    - `examples/chess`: a 3D scene with a hand that grips and carries things, and shots that continue each other. Needs Blender.
 4. **`python -m h3control draft my/scene.json`** and open `out/<name>/draft.jpg`. Fix the draft now: this costs no GPU time.
    Position, size, timing and occlusion must be right. Frame 0 must match the first frame in place, size and light.
@@ -85,6 +86,12 @@ contain anything that should not be in the video: a leftover patch is painted as
 - `segments`: several linked shots in one file, see `examples/chess/game.json`. Each entry has a `name` and its own `config`,
   `seed`, `text` and `act`; `{text}` and `{act}` in the prompt are replaced. `"after": "previous"` starts a shot on the last
   frame of the one before and matches its brightness. `game.json:2_Qe6` runs one of them.
+- `"overlap": 17` in a segment, together with `"after": "previous"`, makes one long shot out of several, see
+  `examples/walk/walk.json`. The segment repeats that many last frames of the one before, so its draft must start that much
+  earlier (17, 18, 22, 26, 30, 34 fit). The model gets the finished frames as they are and continues their motion.
+  A segment can have its own `sample` and `regions`. `film_s<seed>.mp4` is the whole shot up to that segment.
+- `clips`: `{"name": "other.json"}`, finished clips that the program needs. It gets the frames as `cfg["name"]`.
+- `"after": "other.json"` at the top of a file starts the shot on the last frame of that clip.
 - `base`: another scene file whose finished clip is edited, see `examples/flight/storm.json`. The program gets its frames as
   `cfg["base"]`. Together with `change`, the frames before the change stay those of the finished clip.
 - `regions`: applied in order, later rules win. `cover` is the share of a 32 x 32 pixel token that must be covered (default
@@ -106,6 +113,7 @@ The scale is H3's own, and it is steep near 1: most of the picture is decided ab
 | Things pasted from the first frame, hands | 0.92 | already look right |
 | Landmarks that must be hit exactly | 0.86 to 0.90 | thin shapes get lost above that |
 | Small detailed things whose shape and place are everything (chess pieces) | 0.42 to 0.52, board 0.62 | the draft must then look good itself: real materials, real light |
+| Legs of a walking or running figure | 0.78 to 0.82, the body 0.86 to 0.90, the scene 0.90 to 0.93 | feet stay where the draft plants them |
 | Unchanged part of an existing clip | 0.3 | practically kept |
 
 Steps of 0.01 to 0.03 matter. Below about 0.85 the draft's look shows through. Keep the borders between regions
