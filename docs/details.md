@@ -10,7 +10,12 @@ python -m h3control run <scene.json> ...   # draft, video, comparison and overla
 python -m h3control -h                     # everything else
 ```
 
-`out/<name>/` holds the draft, the clip, a sheet that compares both, and the clip with the input drawn on it.
+`out/<name>/` holds the draft, the clip, a sheet that compares both, and the clip with the input drawn on it. `<name>` is folder and
+file: `examples/drag/boat.json` goes to `out/drag_boat/`.
+
+`run` first looks for the GPU, then makes and checks the drafts, and only then downloads the weights. A draft is made again when its
+program, its config or a picture that it reads has changed. `flight/storm.json`, `rider/add.json` and `rider/join.json` start from
+finished clips; if one is missing, the message says which command makes it.
 The weights are downloaded at a pinned revision on first use, or read from `$H3_WEIGHTS`.
 
 ## Examples
@@ -47,13 +52,26 @@ Measured on one H100 with 80 GB, for a clip of 1344 x 768 and 124 frames (5.2 s)
 
 | | |
 |---|---|
-| GPU memory, peak | 73.4 GiB while the text encoder runs, 68.6 GiB while the video model runs |
+| GPU memory, peak | 63.7 GiB while the text encoder runs, 68.6 GiB while the video model runs |
+| Video model with fewer frames | 65.1 GiB with 56 frames, 63.0 GiB with 22 |
 | Denoising, 4 + 28 steps (`flight`) | 5.5 min per clip |
 | Denoising, 3 + 14 steps (`car`) | 3 min per clip |
 | Denoising, 26 steps (`chess`) | 4.5 min per shot |
 | Loading and encoding | about 2 min per run |
 
 A chess shot needs the shot before it. `game.json:2_Qe6` runs a single one.
+
+### Blender drafts
+
+`car`, `chess` and `walk` are rendered with Blender 4.2 to 4.5. Without a GPU this is slow. Measured on 8 CPU cores:
+
+| | As shipped | With a lower `samples` in `config` |
+|---|---|---|
+| `car`, one clip | about 70 min (48 samples) | about 10 min (4 samples) |
+| `chess`, one shot | 18 min (8 samples) | 9 min (2 samples) |
+| `walk`, first part | about 75 min (32 samples) | about 18 min (4 samples) |
+
+A low number is enough to check position and timing. Use the shipped one for the draft that you generate from.
 
 ## How many tries it takes
 

@@ -527,7 +527,7 @@ layers, final, numbers = (tree_.nodes.new(f"CompositorNode{k}") for k in ("RLaye
 tree_.links.new(layers.outputs["Image"], final.inputs["Image"])
 tree_.links.new(layers.outputs["IndexOB"], numbers.inputs[0])
 numbers.base_path, numbers.file_slots[0].path = plan["out"], "id_"
-numbers.format.file_format, numbers.format.color_mode, numbers.format.color_depth = "OPEN_EXR", "BW", "16"
+numbers.format.file_format, numbers.format.color_mode, numbers.format.color_depth = "OPEN_EXR", "RGB", "16"
 
 labels = np.zeros((len(plan["frames"]), plan["height"] * plan["percent"] // 100, plan["width"] * plan["percent"] // 100), np.uint8)
 ease = lambda x: (lambda t: t * t * (3 - 2 * t))(min(max(x, 0), 1))

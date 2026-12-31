@@ -129,7 +129,7 @@ so those clips have to be made first.
 
 | | You need |
 |---|---|
-| GPU | one NVIDIA card with 80 GB; the peak we measured is 73.4 GiB |
+| GPU | one NVIDIA card with 80 GB; the peak we measured is 68.6 GiB |
 | Disk | about 150 GB, the weights are downloaded on the first run |
 | Time | 3 to 6 minutes for a 5-second clip on an H100, plus about 2 minutes to load |
 | Software | Python 3.12 or newer, `ffmpeg`; Blender 4.2 to 4.5 for car, chess and walk |
