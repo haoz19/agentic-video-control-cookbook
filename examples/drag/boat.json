@@ -1,0 +1,23 @@
+{
+ "program": "program.py",
+ "config": {
+  "first": "first.png",
+  "frames": 124,
+  "objects": [
+   {
+    "name": "boat",
+    "outline": [[247, 463], [315, 476], [394, 476], [437, 433], [462, 454], [597, 415], [580, 507], [602, 585], [462, 606], [449, 630], [423, 612], [262, 667], [290, 562]],
+    "move": [[0, 424, 667, 1, 0], [10, 434, 666, 1, 0], [48, 850, 612, 0.87, 3], [76, 985, 520, 0.65, -2], [102, 800, 435, 0.45, -4], [123, 790, 390, 0.34, 2]]
+   }
+  ]
+ },
+ "first": "first.png",
+ "prompt": "Photograph come to life, static camera on a low bank over a calm forest pond in early autumn, looking slightly down across the water. One small origami boat folded from bright red paper, crisp folds, floats in the lower left foreground on the dark green water with its reflection below it. A breath of wind takes it: it glides to the right in front of the lily pads, turns in a wide S-shaped curve out in the open channel, comes back towards the middle and sails away towards the misty far bank, getting smaller with distance, always upright, a fine V-shaped wake and soft ripples behind it that bend its reflection. While it sails the first drops of rain fall and draw small round rings on the water everywhere, more and more of them. The lily pads, the yellow leaves, the ferns and the mossy trees stay in their places. There is exactly one boat. Low warm morning sun, thin mist over the far water, soft reflections of trees, 50mm lens, deep focus, natural colours, photorealistic, one continuous shot, no cuts, no people, no text.",
+ "regions": [
+  {"region": "all", "noise": 0.965},
+  {"region": "boat", "noise": 0.91}
+ ],
+ "sample": {"seed": 2, "steps": 28, "warmup": 4, "frames": 124, "height": 768, "width": 1344},
+ "check": ["boat"],
+ "overlay": {"line": true, "text": "The paper boat follows my line, and the first rain falls"}
+}

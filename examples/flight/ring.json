@@ -1,0 +1,32 @@
+{
+ "program": "program.py",
+ "config": {
+  "first": "first.png",
+  "empty": "empty.png",
+  "hands": "hands.png",
+  "frames": 124,
+  "focal": 616,
+  "horizon": 288,
+  "roll": 1.3,
+  "camera_height": 12,
+  "landmarks": [
+   {"kind": "tower", "image": "tower.png", "x": -21.6, "z": 49, "height": 28.7},
+   {"kind": "ring", "image": "ring.png", "x": 11.4, "z": 160, "height": 59, "thick": 6}
+  ],
+  "line": [[672, 765], [699, 505], [764, 411], [768, 370], [717, 348], [716, 334], [707, 320]],
+  "speed": [[0, 24], [0.8, 38], [2, 46], [5.2, 50]],
+  "altitude": [[0, 12], [0.4, 11.3], [1.4, 7.5], [2.2, 12], [3.3, 32], [5.2, 32]]
+ },
+ "first": "first.png",
+ "prompt": "First-person point of view of a rider flying at breakneck speed on a magic broom, low over a mirror-like sea at sunset under a burning orange and violet sky, a huge low sun straight ahead, drifting mist, spray glittering in the backlight. The rider's left hand in a dark brown leather gauntlet grips the carved broom handle at the bottom centre; the right hand in the same gauntlet holds the round oxblood-red leather ball at the lower right the whole time. On the left one colossal round tower of carved ivory stone with glowing lanterns and long indigo silk banners rises out of the sea. Further away, in the centre, one colossal upright ring of carved ivory stone set with glowing lanterns stands in the sea, the sun burning through its opening. From high above the water the camera swoops down, races low over the waves in a wide curve to the right while the tower slides past on the left edge of the frame, banks to the left, then climbs and shoots exactly through the middle of the stone ring: the carved stone and its lanterns rush past on all sides of the frame, and the camera bursts out into blazing sunlight over the open sea. There is exactly one ball, one tower and one ring. Blockbuster fantasy film, 35mm anamorphic lens, volumetric golden light, lens flare, natural motion blur, rich contrast, photorealistic, one continuous shot, no cuts, no text.",
+ "regions": [
+  {"region": "all", "noise": 0.97},
+  {"region": "ring", "noise": 0.915, "hull": true, "grow": 56, "cover": 0.5},
+  {"region": "tower", "noise": 0.88},
+  {"region": "ring", "noise": 0.88},
+  {"region": "hands", "noise": 0.92, "cover": 0.95}
+ ],
+ "sample": {"seed": 1, "steps": 28, "warmup": 4, "frames": 124, "height": 768, "width": 1344},
+ "check": ["ring"],
+ "overlay": {"line": true, "colour": [255, 60, 170]}
+}

@@ -1,0 +1,20 @@
+{
+ "program": "program.py",
+ "config": {
+  "frames": 124,
+  "line": [[9.75, 0.35], [17, -0.9], [24, -2.0], [34, -2.25], [44, -1.6], [54, 0.6], [64, 2.1], [74, 2.1], [86, 0.6], [100, 0]],
+  "drift": [[9.75, 0], [24, 3], [40, 4], [54, -3], [70, -3], [100, 0]],
+  "speed_up": 0.35
+ },
+ "first": "first.png",
+ "prompt": "High-speed chase shot from just behind and above an original low, wide mid-engine concept sports car in deep metallic copper-orange paint, with a smooth sculpted body, a black glass engine cover, black multi-spoke wheels and one thin continuous red tail-light bar, racing along a winding coastal cliff road at golden dusk. A low sun over the ocean, warm light raking across the asphalt, haze over the water, glittering reflections and white surf far below. White edge lines and a dashed centre line sweep past, a low dark stone guard wall runs along the right side, a rust-coloured rock wall rises on the left. The car takes the tight racing line: it dives to the inside of the left-hand bend, its left wheels clipping the white edge line right beside the rock wall, body flat and gripping, no slide, a faint wisp of dust from the tyres, then crosses the road to the inside of the following right-hand bend, close to the stone wall, and powers away, tail-light bar glowing. The camera chases smoothly a few metres behind and rises a little toward the end, the serpentine road and the glittering ocean opening up ahead. The car keeps exactly the same rigid shape in every frame, all four tyres stay planted on the asphalt with real contact shadows, wheels spinning with natural motion blur. There is exactly one car, no people, no badges, no text on the car. Blockbuster car film, 35mm anamorphic lens, volumetric golden light, lens flare, natural motion blur, rich contrast, photorealistic, one continuous shot, no cuts, no text.",
+ "regions": [
+  {"region": "all", "noise": 0.985},
+  {"region": "road", "noise": 0.955, "cover": 0},
+  {"region": "car", "noise": 0.94, "cover": 0}
+ ],
+ "sample": {"seed": 1, "steps": 14, "warmup": 3, "frames": 124, "height": 768, "width": 1344},
+ "keep_light": true,
+ "check": ["car"],
+ "overlay": {"line": true, "front": ["car"], "text": "Drive the corner cleanly, hug the inside line"}
+}

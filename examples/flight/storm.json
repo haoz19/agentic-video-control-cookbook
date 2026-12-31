@@ -1,0 +1,17 @@
+{
+ "program": "storm.py",
+ "base": "ring.json",
+ "config": {"flight": "ring.json", "start": 30, "ramp": 20, "rain": 1.0},
+ "first": "first.png",
+ "prompt": "First-person point of view of a rider flying at breakneck speed on a magic broom, low over a mirror-like sea at sunset under a burning orange and violet sky, a huge low sun straight ahead, drifting mist, spray glittering in the backlight. The rider's left hand in a dark brown leather gauntlet grips the carved broom handle at the bottom centre; the right hand in the same gauntlet holds the round oxblood-red leather ball at the lower right the whole time. On the left one colossal round tower of carved ivory stone with glowing lanterns and long indigo silk banners rises out of the sea. Further away, in the centre, one colossal upright ring of carved ivory stone set with glowing lanterns stands in the sea, the sun burning through its opening. From high above the water the camera swoops down, races low over the waves in a wide curve to the right while the tower slides past on the left edge of the frame, banks to the left, then climbs and shoots exactly through the middle of the stone ring: the carved stone and its lanterns rush past on all sides of the frame, and the camera bursts out into blazing sunlight over the open sea. A violent thunderstorm rolls in: black clouds swallow the sun, heavy rain lashes the lens, lightning strikes the sea and lights up the stone, the glove and the ball. The golden light dies and turns into cold steel blue, the sea becomes dark and rough with white foam, wet leather and wet stone glisten, the lanterns glow bright orange in the gloom. The camera keeps flying the very same path. Once it has shot through the ring, tower and ring lie behind it and are never seen again: ahead is nothing but empty black sea, rain and storm clouds. There is exactly one ball, one tower and one ring. Blockbuster fantasy film, 35mm anamorphic lens, volumetric light, natural motion blur, rich contrast, photorealistic, one continuous shot, no cuts, no text.",
+ "regions": [
+  {"region": "all", "noise": 0.95},
+  {"region": "ring", "noise": 0.90, "hull": true, "grow": 80, "cover": 0.4},
+  {"region": ["tower", "ring"], "noise": 0.80},
+  {"region": "hands", "noise": 0.86, "cover": 0.95}
+ ],
+ "change": {"frame": 26, "ramp": 7, "before": 0.3},
+ "sample": {"seed": 2, "steps": 28, "warmup": 4, "frames": 124, "height": 768, "width": 1344},
+ "check": ["ring"],
+ "overlay": {"text": "A violent thunderstorm rolls in", "text_at": 30}
+}

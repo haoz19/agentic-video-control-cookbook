@@ -1,0 +1,34 @@
+{
+ "program": "program.py",
+ "config": {
+  "first": "first.png",
+  "empty": "empty.png",
+  "hands": "hands.png",
+  "frames": 124,
+  "focal": 616,
+  "horizon": 288,
+  "roll": 1.3,
+  "camera_height": 12,
+  "landmarks": [
+   {"kind": "tower", "image": "tower.png", "x": -21.6, "z": 49, "height": 28.7},
+   {"kind": "ring", "image": "ring.png", "x": 11.4, "z": 160, "height": 59, "thick": 6}
+  ],
+  "line": [[672, 765], [624, 519], [586, 443], [578, 419], [522, 406], [438, 404], [339, 412], [238, 431], [164, 461], [174, 493], [305, 505], [476, 485], [575, 452], [644, 400], [698, 366], [715, 345]],
+  "speed": [[0, 22], [0.8, 32], [2, 36], [5.2, 40]],
+  "altitude": [[0, 12], [0.4, 11.5], [1.9, 7], [4, 7], [5.2, 5]],
+  "max_bank": 36,
+  "look": [[0, 0], [0.7, 0], [1.5, -52], [3.7, -52], [4.5, 0], [5.2, 0]]
+ },
+ "first": "first.png",
+ "prompt": "First-person point of view of a rider flying at breakneck speed on a magic broom, low over a mirror-like sea at sunset under a burning orange and violet sky, a huge low sun straight ahead, drifting mist, spray glittering in the backlight. The rider's left hand in a dark brown leather gauntlet grips the carved broom handle at the bottom centre; the right hand in the same gauntlet holds the round oxblood-red leather ball at the lower right the whole time. On the left one colossal round tower of carved ivory stone with glowing lanterns and long indigo silk banners rises out of the sea. Further away, in the centre, one colossal upright ring of carved ivory stone set with glowing lanterns stands in the sea, the sun burning through its opening. From high above the water the camera swoops down and races straight at the tower, then banks extremely hard to the left, the horizon tilting steeply, and whips all the way around the tower in one tight full circle, so close that the carved wall, the lanterns and the fluttering banners rush past and fill the left half of the frame, spray exploding from the waves. Behind the tower the sun leaves the frame and the sky turns deep violet; then the sun and the stone ring swing back into view, and the camera shoots out of the turn, rolls level and races toward the ring. There is exactly one ball, one tower and one ring. Blockbuster fantasy film, 35mm anamorphic lens, volumetric golden light, lens flare, natural motion blur, rich contrast, photorealistic, one continuous shot, no cuts, no text.",
+ "regions": [
+  {"region": "all", "noise": 0.97},
+  {"region": "ring", "noise": 0.895, "hull": true, "grow": 56, "cover": 0.5},
+  {"region": "tower", "noise": 0.885},
+  {"region": "ring", "noise": 0.86},
+  {"region": "hands", "noise": 0.92, "cover": 0.95}
+ ],
+ "sample": {"seed": 1, "steps": 28, "warmup": 4, "frames": 124, "height": 768, "width": 1344},
+ "check": ["ring", "tower"],
+ "overlay": {"line": true, "colour": [72, 219, 255]}
+}
