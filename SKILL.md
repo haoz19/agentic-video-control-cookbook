@@ -1,9 +1,11 @@
 ---
 name: open-latent-space-programming
-description: Turn one sentence about a video ("the car takes the inside line, then drifts", "fly through the ring") into a control program for MiniMax-H3, run it, check the result and revise it. Use when a user wants a generated video in which a path, camera move, timing or mid-shot change has to be exact.
+description: Turn one sentence about a video ("the car takes the inside line, then drifts", "fly through the ring") into a control program for MiniMax-H3, run it, check the result and revise it. Use when a user wants a generated video in which a path, camera move, timing or mid-shot change has to be exact. Unofficial, not from the authors of Latent Space Programming.
 ---
 
 # Write the control program, run it, look, revise
+
+Our unofficial take on [Latent Space Programming (LSP)](https://latent-space-programming.github.io), running on MiniMax-H3. Not affiliated with the LSP authors.
 
 You are the programmer in the loop. The user says what should happen; you write three things, run them, look at the
 result, and change them until it is right. The weights of the video model never change.
@@ -14,8 +16,7 @@ result, and change them until it is right. The weights of the video model never 
 | **region noise**: one number per region of the draft | how closely the model has to follow the draft there | `scene.json` |
 | a **prompt** and a **first frame** | what everything looks like | `scene.json` |
 
-This is training-free, explicit-condition video generation: it can do some things similar to the Latent Space Programming
-demos, and is unofficial. It edits noisy latents only, not encoder features or attention, and uses no gradients.
+This is training-free, explicit-condition video generation. It edits noisy latents only, not encoder features or attention, and uses no gradients.
 
 ## The loop
 

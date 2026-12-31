@@ -1,5 +1,7 @@
 # For agents
 
+This repository is our unofficial take on [Latent Space Programming (LSP)](https://latent-space-programming.github.io), running on MiniMax-H3. Not affiliated with the LSP authors.
+
 Read [SKILL.md](SKILL.md) before you write or run anything. It explains how to turn a sentence into a draft, region noise and
 a prompt, how to check the result and what to change when it is wrong.
 

@@ -1,7 +1,7 @@
 [project]
 name = "open-latent-space-programming"
 version = "0.1.0"
-description = "Training-free, explicit-condition video generation on MiniMax-H3. It can do some things similar to the Latent Space Programming demos. Unofficial, not affiliated with the original authors."
+description = "Our unofficial take on Latent Space Programming (LSP), running on MiniMax-H3. Not affiliated with the LSP authors."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"

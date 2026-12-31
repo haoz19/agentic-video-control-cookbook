@@ -1,6 +1,6 @@
 # open-latent-space-programming
 
-**Training-free, explicit-condition video generation on MiniMax-H3. It can do some things similar to the [Latent Space Programming](https://latent-space-programming.github.io) demos. Unofficial, not affiliated with the original authors.**
+**Our unofficial take on [Latent Space Programming (LSP)](https://latent-space-programming.github.io), running on MiniMax-H3. Not affiliated with the LSP authors.**
 
 ![Same first frame, two drawn lines, two flights](assets/flight.gif)
 
@@ -129,4 +129,9 @@ come from this repository.
 
 The code is [Apache-2.0](LICENSE). Model weights and third-party parts have their own terms, see [THIRD_PARTY.md](THIRD_PARTY.md).
 
-Thanks to MiniMax for the open weights of [MiniMax-H3](https://github.com/MiniMax-AI/MiniMax-H3), and to the diffusers and Blender projects.
+## Thanks
+
+To Shantanu Jaiswal, Anurag Bagchi, Martial Hebert and Deepak Pathak for Latent Space Programming: [project page](https://latent-space-programming.github.io),
+[launch post](https://x.com/deepakpathak/status/2138320054005686614). Their paper and code were not out on 2026-12-31; we will link them here once they are.
+
+To MiniMax for the open weights of [MiniMax-H3](https://github.com/MiniMax-AI/MiniMax-H3), and to the diffusers and Blender projects.
