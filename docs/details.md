@@ -63,7 +63,7 @@ A chess shot needs the shot before it. `game.json:2_Qe6` runs a single one.
 
 ### Blender drafts
 
-`car`, `chess` and `walk` are rendered with Blender 4.2 to 4.5. Without a GPU this is slow. Measured on 8 CPU cores:
+`car`, `chess` and `walk` are rendered with Blender 4.2 to 4.5. Without a GPU this is slow. Approximate times on 8 CPU cores, for `car` and `walk` estimated from the first frames:
 
 | | As shipped | With a lower `samples` in `config` |
 |---|---|---|
