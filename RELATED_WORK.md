@@ -1,12 +1,12 @@
 # Related work
 
-The [Agentic Video Control Cookbook](README.md) puts existing methods together as examples your agent can run. This page lists 134 papers on the same idea: control a generator with conditions you can read. 97 of them need no training for that control. 31 do, and they are listed separately. The other 6 are benchmarks and a previz system.
+The [Agentic Video Control Cookbook](README.md) puts existing methods together as examples your agent can run. This page lists 135 papers on the same idea: control a generator with conditions you can read. 102 of them train nothing for that control. 26 do, and they are listed separately. The other 7 are benchmarks and a previz system.
 
 ## Why "explicit"?
 
 We call this family **training-free, explicit-condition generation**.
 
-- **Training-free:** the generator stays frozen. Nothing is trained or fine-tuned to add the control.
+- **Training-free:** the generator stays frozen. The paper trains or fine-tunes nothing to add the control. Some use a control model that was already trained, as it is; they are marked †.
 - **Explicit condition:** you steer with things a person can read, such as a path, a mask, a depth map or a rough draft.
 - **The latent is fairly explicit too.** It is a matrix you can look at, and each position in it matches a patch of pixels. That is why moving, masking or repainting part of a latent does roughly the same to the picture.
 
@@ -43,7 +43,7 @@ We did not find an earlier system where an LLM freely writes programs that edit 
 
 ## Training-free methods
 
-"Author post" links to a post on X by one of the authors. A dash means we did not find one. † means the paper's pipeline also uses a trained ControlNet.
+"Author post" links to a post on X by one of the authors. A dash means we did not find one. † means the paper trains nothing itself, but uses an existing control model that was already trained, such as ControlNet or VACE.
 
 ### Drafts, warping and local repainting
 
@@ -74,6 +74,7 @@ We did not find an earlier system where an LLM freely writes programs that edit 
 | **[Zero4D](https://arxiv.org/abs/2503.22622)**<br>Jangho Park et al., 2025-03 | camera path, depth-warped views | edits noisy latents on a camera-by-time grid | – |
 | **[WorldForge](https://arxiv.org/abs/2509.15130)**<br>Chenxi Song et al., 2025-09 | camera path, warped video | corrects each prediction; fuses only the latent channels that carry motion | – |
 | **[Time-to-Move](https://arxiv.org/abs/2511.08633)**<br>Assaf Singer et al., 2025-11 | rough animation, mask | a different noise level inside and outside the mask | [@NoamRot](https://x.com/NoamRot/status/1988968967684419812) |
+| **[FreeOrbit4D](https://arxiv.org/abs/2601.18993)**<br>Wei Cao et al., 2026-01 | source video, new camera path | rebuilds the scene in 4D and renders depth along the new path, which an existing trained VACE turns into video † | [@vveicao](https://x.com/vveicao/status/2038843827906122170) |
 | **[ProxyUp](https://arxiv.org/abs/2607.03732)**<br>Zanwei Zhou et al., 2026-07 | proxy video, text | inverts the proxy video, then adds noise by region | – |
 
 ### Attention and features
@@ -146,16 +147,18 @@ We did not find an earlier system where an LLM freely writes programs that edit 
 | Paper | Output | The LLM decides | How it reaches the generator | Looks and revises | Author post |
 |---|---|---|---|---|---|
 | **[LMD](https://arxiv.org/abs/2305.13655)**<br>Long Lian et al., 2023-05 | image | boxes with text | attention control and latent composition | no | – |
+| **[LayoutGPT](https://arxiv.org/abs/2305.15393)**<br>Weixi Feng et al., 2023-05 | image | boxes | an existing trained GLIGEN reads the boxes † | no | – |
 | **[CTG++](https://arxiv.org/abs/2306.06344)**<br>Ziyuan Zhong et al., 2023-06 | traffic paths | **loss functions, as code** | gradient during diffusion sampling | no | [@Ziyuan_Zhong_](https://x.com/Ziyuan_Zhong_/status/1670496112325664768) |
 | **[LVD](https://arxiv.org/abs/2309.17444)**<br>Long Lian et al., 2023-09 | video | boxes per frame | updates latents with an attention energy | no | – |
 | **[FlowZero](https://arxiv.org/abs/2311.15813)**<br>Yu Lu et al., 2023-11 | video | boxes per frame, background motion | starting noise and region guidance | checks the layout only | – |
 | **[SLD](https://arxiv.org/abs/2311.16090)**<br>Tsung-Han Wu et al., 2023-11 | image | add, remove, move, change | latent composition | **yes**, several rounds | [@Boyiliee](https://x.com/Boyiliee/status/1765928403188977708) |
 | **[RPG](https://arxiv.org/abs/2401.11708)**<br>Ling Yang et al., 2024-01 | image | regions with text | regional diffusion | optional | – |
-| **[GenArtist](https://arxiv.org/abs/2407.05600)**<br>Zhenyu Wang et al., 2024-07 | image | task steps, tools, positions | calls existing models, some of them trained for control | **yes** | [@XihuiLiu](https://x.com/XihuiLiu/status/1840031232983433241) |
+| **[GenArtist](https://arxiv.org/abs/2407.05600)**<br>Zhenyu Wang et al., 2024-07 | image | task steps, tools, positions | calls existing models, some of them trained for control † | **yes** | [@XihuiLiu](https://x.com/XihuiLiu/status/1840031232983433241) |
 | **[GenMAC](https://arxiv.org/abs/2412.04440)**<br>Kaiyi Huang et al., 2024-12 | video | boxes per frame, prompts, guidance strength | attention guidance, as in LVD | **yes**, several rounds | [@XihuiLiu](https://x.com/XihuiLiu/status/1866146800123720109) |
 | **[Video-MSG](https://arxiv.org/abs/2504.08641)**<br>Jialu Li et al., 2025-04 | video | layout and paths for a draft video, and how much noise to add | adds noise to the draft, then denoises | no | [@shoubin621](https://x.com/shoubin621/status/1911878244518993996) |
 | **[DyST-XL](https://arxiv.org/abs/2504.15032)**<br>Weijie He et al., 2025-04 | video | keyframe layouts | layout masks on attention | no | – |
 | **[MOVi](https://arxiv.org/abs/2505.22980)**<br>Aimon Rahman et al., 2025-05 | video | object paths | rearranges starting noise, edits attention | no | – |
+| **[SketchVerify](https://arxiv.org/abs/2511.17450)**<br>Yidong Huang et al., 2025-11 | video | object paths | an existing trained video model reads the paths (ATI) † | checks the paths on a sketch video first | [@hanlin_hl](https://x.com/hanlin_hl/status/1993028099500654819) |
 | **[PhyRPR](https://arxiv.org/abs/2601.09255)**<br>Yibo Zhao et al., 2026-01 | video | physical states, keyframes, coarse motion | fuses the coarse motion into noisy latents | checks keyframes only | – |
 | **[AFS-Search](https://arxiv.org/abs/2603.18627)**<br>Ping Chen et al., 2026-03 | image | what is wrong and where | steers the flow in that region | **yes**, during denoising | – |
 | **[CausalMotion](https://arxiv.org/abs/2606.14317)**<br>Sihan Zhuang et al., 2026-06 | video | keyframes, object paths | soft guidance during sampling | no | – |
@@ -171,6 +174,7 @@ In CTG++, the traffic diffusion model is trained by the authors. The training-fr
 
 | Paper | What the agent makes | How the draft reaches the video model | Looks and revises | Author post |
 |---|---|---|---|---|
+| **[GPT4Motion](https://arxiv.org/abs/2311.12631)**<br>Jiaxi Lv et al., 2023-11 | Blender scripts, written by GPT-4 | depth and edges, read by two existing trained ControlNets † | no | – |
 | **[World Narrative Model](https://arxiv.org/abs/2606.31946)**<br>Ye Chen et al., 2026-06 | agents build a 3D scene with motion and camera | gives plain renders to an existing video model; a light adapter is optional | **yes**, on the scene | – |
 | **[Code Video Model](https://code-video-model.github.io/)**<br>Zhiyang Liang et al., 2026-10 | a Three.js program, rendered as a proxy video and a reference image | shows the proxy only in the first 25% of the denoising steps | **yes**, on the draft | [@guocheng_qian](https://x.com/guocheng_qian/status/2109445639323140401) |
 | **[State World Models](https://arxiv.org/abs/2610.26811)**<br>Chan Yan Ki et al., 2026-10 | a program runs the rules and keeps the state; an editable 3D scene gives a preview | preview clip as a reference, plus an instruction | **yes**, updates the state from each clip | – |
@@ -180,6 +184,7 @@ In CTG++, the traffic diffusion model is trained by the authors. The training-fr
 | **[Film World Model](https://arxiv.org/abs/2612.24488)**<br>Jialong Zuo et al., 2026-12 | an LLM turns a novel into story states, run in Blender | draft for structure and motion; images and text for appearance | not found | – |
 | **[Agentic Articulated Motion](https://arxiv.org/abs/2612.25288)**<br>Maxwell Jones et al., 2026-12 | a Blender program for the scene and moving parts | render plus a scene reference; fine-tuning is optional | **yes**, on the draft | [@maxwell54650346](https://x.com/maxwell54650346/status/2133658490304417935) |
 | **[WorldMax](https://arxiv.org/abs/2612.25832)**<br>Renhua Ding et al., 2026-12 | one persistent Three.js world for a long video | draft, reference images and text each carry part of the plan | **yes**, on the world and draft | – |
+| **[World Before Pixels](https://arxiv.org/abs/2612.37228)**<br>Ziyi Liu et al., 2026-12 | a scene to simulate | depth and contours, read by an existing trained VACE † | **yes**, on the simulation | – |
 | **[Reelvolve](https://arxiv.org/abs/2612.45391)**<br>Merrick Lei et al., 2026-12 | 3D programs, and changes to its own workflow | draft as a reference | **yes**, on the video, and keeps what it learned | – |
 | **[Evo4D](https://arxiv.org/abs/2612.45392)**<br>Shangzhe Di et al., 2026-12 | a Blender scene that keeps moving off screen | gives the draft to an existing video model | **yes**, a second agent checks the scene | – |
 
@@ -199,23 +204,19 @@ Code as Memory, in the next table, also works this way.
 
 ## Methods that train for the control
 
-These also use explicit conditions, but the model that reads them was trained or fine-tuned for it. GPT4Motion, World Before Pixels and FreeOrbit4D train nothing themselves; they use such a model as it is.
+These also use explicit conditions, but the authors trained or fine-tuned a model to get the control. Papers that only use an existing trained control model are above, marked †.
 
 ### An LLM plans, a trained model renders
 
 | Paper | Output | The LLM decides | Rendered by | Author post |
 |---|---|---|---|---|
-| **[LayoutGPT](https://arxiv.org/abs/2305.15393)**<br>Weixi Feng et al., 2023-05 | image | boxes | GLIGEN | – |
 | **[VideoDirectorGPT](https://arxiv.org/abs/2309.15091)**<br>Han Lin et al., 2023-09 | video | boxes for several scenes | Layout2Vid | [@hanlin_hl](https://x.com/hanlin_hl/status/1707077045354930362) |
-| **[GPT4Motion](https://arxiv.org/abs/2311.12631)**<br>Jiaxi Lv et al., 2023-11 | video | **Blender scripts** | two ControlNets (depth, edges) | – |
-| **[SketchVerify](https://arxiv.org/abs/2511.17450)**<br>Yidong Huang et al., 2025-11 | video | object paths, checked on a sketch video first | a video model that accepts paths | [@hanlin_hl](https://x.com/hanlin_hl/status/1993028099500654819) |
 | **[VideoCoCo](https://arxiv.org/abs/2607.27380)**<br>Haodong Li et al., 2026-07 | video | **Blender code** | a fine-tuned video editor (an untuned version is also reported) | – |
 | **[Code World Model](https://arxiv.org/abs/2608.25927)**<br>Yiwen Chen et al., 2026-08 | video | **code that keeps the world state**, compiled into a proxy video | a fine-tuned MiniMax-H3 | [@NTU_chenyiwen](https://x.com/NTU_chenyiwen/status/2092806735484625331) |
 | **[Programmable World Model](https://arxiv.org/abs/2609.10540)**<br>Zheng-Hui Huang et al., 2026-09 | video | **programs for rules and states**, compiled into 3D boxes | a renderer trained on such boxes | [@alayastd](https://x.com/alayastd/status/2097610481469190317) |
 | **[CodeV](https://arxiv.org/abs/2612.07890)**<br>Longbin Ji et al., 2026-12 | video | **code for a 3D proxy video**, checked and fixed by agents | a fine-tuned MiniMax-H3 | – |
 | **[Program2Video](https://arxiv.org/abs/2612.13678)**<br>Niladri Shekhar Dutt et al., 2026-12 | video | **programs in a small language made for video** | a video model fine-tuned with LoRA | [@niladridutt](https://x.com/niladridutt/status/2131072284664406185) |
 | **[AuraWorld](https://arxiv.org/abs/2612.26709)**<br>Yaqi Zhao et al., 2026-12 | video | **a 3D world in code**, rendered as proxy videos | an adapter trained for each world | [@raywzy1](https://x.com/raywzy1/status/2134134626247712861) |
-| **[World Before Pixels](https://arxiv.org/abs/2612.37228)**<br>Ziyi Liu et al., 2026-12 | video | **a scene to simulate**, revised after looking at the simulation | VACE, with no further training | – |
 | **[Video Editing as Coding](https://arxiv.org/abs/2612.39604)**<br>Zhengxuan Wei et al., 2026-12 | edited video | **edits to a Blender scene program**, revised after seeing the video | SolarRenderer, which is MiniMax-H3 with a trained control adapter | – |
 | **[CodeVFX](https://arxiv.org/abs/2612.44984)**<br>Yuxuan Zhang et al., 2026-12 | visual effects | **a Three.js proxy animation** | a MiniMax-H3 fine-tuned with LoRA | – |
 
@@ -244,7 +245,6 @@ These also use explicit conditions, but the model that reads them was trained or
 | **[Diffusion as Shader](https://arxiv.org/abs/2501.03847)**<br>Zekai Gu et al., 2025-01 | video | 3D tracking video | [@YuanLiu41955461](https://x.com/YuanLiu41955461/status/1876992624864997730) |
 | **[Go-with-the-Flow](https://arxiv.org/abs/2501.08331)**<br>Ryan Burgert et al., 2025-01 | video | noise warped along optical flow | [@realNingYu](https://x.com/realNingYu/status/1905710988843983162) |
 | **[VACE](https://arxiv.org/abs/2503.07598)**<br>Zeyinzi Jiang et al., 2025-03 | video | depth, pose, mask, reference images | – |
-| **[FreeOrbit4D](https://arxiv.org/abs/2601.18993)**<br>Wei Cao et al., 2026-01 | video | source video, new camera path (rebuilt in 4D, then given to VACE as depth, with no further training) | [@vveicao](https://x.com/vveicao/status/2038843827906122170) |
 | **[4Director](https://arxiv.org/abs/2610.02160)**<br>Wei Cao et al., 2026-10 | video | image, 3D paths for the camera and each object (rendered as depth for a trained adapter) | [@vveicao](https://x.com/vveicao/status/2105855449421758690) |
 
 ## Benchmarks and previz systems
@@ -256,6 +256,7 @@ These also use explicit conditions, but the model that reads them was trained or
 | **[ProxyGenBench](https://arxiv.org/abs/2611.34457)**<br>Zhenchen Tang et al., 2026-11 | benchmark | how well video models follow drafts as draft detail, text and references vary | – |
 | **[ClayBench](https://arxiv.org/abs/2611.40848)**<br>Hohin Kwan et al., 2026-11 | benchmark | scores the coded draft and the final video separately, to see where errors start | – |
 | **[PrevisWorld](https://arxiv.org/abs/2612.02018)**<br>Chenxing Jiang et al., 2026-12 | benchmark | agents write Blender scenes whose renders guide a video model; 205 tasks, three levels of draft detail | – |
+| **[RetakeBench](https://arxiv.org/abs/2612.41441)**<br>Wei Cao et al., 2026-12 | benchmark | real videos filmed again from extreme angles: does the camera follow the path, and does the subject stay intact? 83 cases, seven models | [@vveicao](https://x.com/vveicao/status/2136324829502734387) |
 | **[CodeWorld-Bench](https://arxiv.org/abs/2612.45348)**<br>Yunqiao Yang et al., 2026-12 | benchmark | tests the whole path from scene program to final video | – |
 
 For a wider list that includes trained renderers, see [Awesome Generative Renderers](https://github.com/GenRender-Hub/Awesome-Generative-Renderers).
