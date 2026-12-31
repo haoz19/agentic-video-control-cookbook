@@ -1,0 +1,65 @@
+{
+ "program": "join.py",
+ "clips": {
+  "flight": "../flight/straight.json",
+  "still": "add.json"
+ },
+ "after": "add.json",
+ "config": {
+  "step": "join",
+  "pause": 23,
+  "frames": 56,
+  "circle": {
+   "centre": [
+    300,
+    312
+   ],
+   "radii": [
+    308,
+    268
+   ]
+  },
+  "route": "../flight/straight.json"
+ },
+ "prompt": "First-person point of view of a rider flying at breakneck speed on a magic broom, low over a mirror-like sea at sunset under a burning orange and violet sky, a huge low sun straight ahead, drifting mist, spray glittering in the backlight. The rider's left hand in a dark brown leather gauntlet grips the carved broom handle at the bottom centre; the right hand in the same gauntlet holds the round oxblood-red leather ball at the lower right the whole time. In the centre one colossal upright ring of carved ivory stone set with glowing lanterns stands in the sea, the sun burning through its opening. A second rider flies close beside on the left on her own carved wooden broom: a woman in her late twenties with warm brown skin, freckles and a long dark braid whipping in the wind, round brass flying goggles over her eyes, a thick ivory knitted wool scarf streaming behind her, a long fitted deep teal flying coat with a brown leather belt and brass buckle, dark brown leather gloves, charcoal riding trousers and tall laced leather boots. She leans far forward and grips her broom handle with both gloved hands, racing at the same speed, rising and dipping on the wind, her coat tails, scarf and braid whipping behind her; the bristles of her broom tremble in the wind. At first she looks straight ahead; then she turns her head to the camera, gives a small confident smile and keeps her face turned to the camera until the end, ready for a pass. Warm golden light from the low sun ahead on the right falls on her face, shoulder and arms, her face, skin, wool and leather clearly visible with rich detail. Both fly fast toward the great stone ring, which slowly grows larger. The first rider's right hand keeps holding the ball. There is exactly one ball, exactly one other rider and exactly one ring. Blockbuster fantasy film, 35mm anamorphic lens, volumetric golden light, lens flare, natural motion blur, rich contrast, photorealistic, one continuous shot, no cuts, no text.",
+ "regions": [
+  {
+   "region": "all",
+   "noise": 0.97
+  },
+  {
+   "region": "ring",
+   "noise": 0.915,
+   "hull": true,
+   "grow": 56,
+   "cover": 0.5
+  },
+  {
+   "region": [
+    "tower",
+    "ring"
+   ],
+   "noise": 0.88
+  },
+  {
+   "region": "rider",
+   "noise": 0.95
+  },
+  {
+   "region": "hands",
+   "noise": 0.92,
+   "cover": 0.95
+  }
+ ],
+ "sample": {
+  "seed": 1,
+  "steps": 28,
+  "warmup": 4,
+  "frames": 56,
+  "height": 768,
+  "width": 1344
+ },
+ "check": [
+  "ring"
+ ]
+}

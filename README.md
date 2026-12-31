@@ -27,21 +27,26 @@ Same first frame, different line, different video.
 <table align="left"><tr><td><a href="examples/car/drift.json"><img src="assets/readme/drift.webp" width="380" alt="Drift: Same car, same corner, new line. Now it slides through."></a><br>
 <b><a href="examples/car/drift.json">Drift</a></b><br>Same car, same corner, new line.<br>Now it slides through.</td></tr></table>
 <br clear="all">
-<table align="left"><tr><td><img src="assets/readme/flat.webp" width="380" alt="Fast pass: Draw a flat line to her. She catches it on that line."><br>
-<b>Fast pass</b> · <i>code coming soon</i><br>Draw a flat line to her.<br>She catches it on that line.</td></tr></table>
-<table align="left"><tr><td><img src="assets/readme/lob.webp" width="380" alt="High lob: Draw an arc instead. The ball goes up and over."><br>
-<b>High lob</b> · <i>code coming soon</i><br>Draw an arc instead.<br>The ball goes up and over.</td></tr></table>
+<table align="left"><tr><td><a href="examples/rider/throw_flat.json"><img src="assets/readme/flat.webp" width="380" alt="Fast pass: Draw a flat line to her. She catches it on that line."></a><br>
+<b><a href="examples/rider/throw_flat.json">Fast pass</a></b><br>Draw a flat line to her.<br>She catches it on that line.</td></tr></table>
+<table align="left"><tr><td><a href="examples/rider/throw_lob.json"><img src="assets/readme/lob.webp" width="380" alt="High lob: Draw an arc instead. The ball goes up and over."></a><br>
+<b><a href="examples/rider/throw_lob.json">High lob</a></b><br>Draw an arc instead.<br>The ball goes up and over.</td></tr></table>
 <br clear="all">
 
 ### Type a line
 
 <table align="left"><tr><td><a href="examples/flight/storm.json"><img src="assets/readme/storm.webp" width="380" alt="Call in a storm: Type it halfway through the clip. The weather turns, the path stays."></a><br>
 <b><a href="examples/flight/storm.json">Call in a storm</a></b><br>Type it halfway through the clip.<br>The weather turns, the path stays.</td></tr></table>
-<table align="left"><tr><td><img src="assets/readme/teammate.webp" width="380" alt="Add a teammate: Circle a spot, type who is there. She flies along from then on."><br>
-<b>Add a teammate</b> · <i>code coming soon</i><br>Circle a spot, type who is there.<br>She flies along from then on.</td></tr></table>
+<table align="left"><tr><td><a href="examples/rider/join.json"><img src="assets/readme/teammate.webp" width="380" alt="Add a teammate: Circle a spot, type who is there. She flies along from then on."></a><br>
+<b><a href="examples/rider/join.json">Add a teammate</a></b><br>Circle a spot, type who is there.<br>She flies along from then on.</td></tr></table>
 <br clear="all">
 
+The model generates her and the flight. Only the 13 frames in which she enters the full clip are
+[composited](docs/details.md#the-teammate-13-frames-are-composited); the clip above skips them.
+
 ### Press a key
+
+Inputs are scripted, not played live.
 
 <table align="left"><tr><td><a href="examples/walk"><img src="assets/readme/walk.webp" width="380" alt="Walk, turn, run: List keys and mouse moves with times. She walks, turns and runs on cue."></a><br>
 <b><a href="examples/walk">Walk, turn, run</a></b><br>List keys and mouse moves with times.<br>She walks, turns and runs on cue.</td></tr></table>
@@ -124,8 +129,7 @@ python -m h3control run examples/drag/boat.json
 | Time | 3 to 6 minutes for a 5-second clip on an H100, plus about 2 minutes to load |
 | Software | Python 3.12 or newer, `ffmpeg`; Blender 4.x for car, chess and walk |
 
-Expect a few tries: change the seed or a noise value, run again, keep the best. It is not real time, and the keys are a list
-written before the run, not a live game.
+Expect a few tries: change the seed or a noise value, run again, keep the best. It is not real time.
 
 ## Where the ideas come from
 
@@ -145,4 +149,4 @@ More: [132 related papers](RELATED_WORK.md), and [which file uses which idea](do
 
 Code: [Apache-2.0](LICENSE). Weights and other parts: [THIRD_PARTY.md](THIRD_PARTY.md). Thanks to MiniMax for the open weights of
 [MiniMax-H3](https://github.com/MiniMax-AI/MiniMax-H3), and to diffusers and Blender.
-All clips are generated. The top one and "Add a teammate" are from our demo video, the others were made with this repository.
+All clips are generated. The top one is from our demo video, the others were made with this repository.

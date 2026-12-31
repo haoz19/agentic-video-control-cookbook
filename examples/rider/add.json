@@ -1,0 +1,40 @@
+{
+ "program": "join.py",
+ "clips": {
+  "flight": "../flight/straight.json"
+ },
+ "config": {
+  "step": "add",
+  "pause": 23,
+  "frames": 22,
+  "circle": {
+   "centre": [
+    300,
+    312
+   ],
+   "radii": [
+    308,
+    268
+   ]
+  }
+ },
+ "prompt": "First-person point of view of a rider flying at breakneck speed on a magic broom, low over a mirror-like sea at sunset under a burning orange and violet sky, a huge low sun straight ahead, drifting mist, spray glittering in the backlight. The rider's left hand in a dark brown leather gauntlet grips the carved broom handle at the bottom centre; the right hand in the same gauntlet holds the round oxblood-red leather ball at the lower right the whole time. In the centre one colossal upright ring of carved ivory stone set with glowing lanterns stands in the sea, the sun burning through its opening. On the left, a few metres away and at the same height, a second rider flies on her own long carved wooden broom, seen from the side as a complete figure from her head to her boots, with sky around her: a woman in her late twenties with warm brown skin, freckles and a long dark braid whipping in the wind, round brass flying goggles over her eyes, a thick ivory knitted wool scarf streaming behind her, a long fitted deep teal flying coat with a brown leather belt and brass buckle, dark brown leather gloves, charcoal riding trousers and tall laced leather boots. She sits astride the broom, leans forward, grips the wooden handle in front of her with both gloved hands and flies to the right; the straw bristles of the broom are behind her on the left. Her smiling face is turned to the camera, both goggles and her mouth clearly visible, lit by warm golden light. There is exactly one ball, exactly one other rider and exactly one ring. Blockbuster fantasy film, 35mm anamorphic lens, volumetric golden light, lens flare, natural motion blur, rich contrast, photorealistic, one continuous shot, no cuts, no text.",
+ "regions": [
+  {
+   "region": "all",
+   "noise": 0
+  },
+  {
+   "region": "circle",
+   "noise": 1,
+   "cover": 0.5
+  }
+ ],
+ "sample": {
+  "seed": 3,
+  "steps": 28,
+  "frames": 22,
+  "height": 768,
+  "width": 1344
+ }
+}

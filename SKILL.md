@@ -29,6 +29,7 @@ This is training-free, explicit-condition video generation. It edits noisy laten
    - `examples/flight`: a line drawn on the picture becomes a camera flight. NumPy only.
    - `examples/car`: a full 3D scene, needs Blender. For large camera moves with a subject that turns.
    - `examples/walk`: keys and mouse move a walking figure and the camera behind it. Needs Blender.
+   - `examples/rider`: add a character in a circled place of a paused clip, then throw something to it. NumPy only.
    - `examples/chess`: a 3D scene with a hand that grips and carries things, and shots that continue each other. Needs Blender.
 4. **`python -m h3control draft my/scene.json`** and open `out/<name>/draft.jpg`. Fix the draft now: this costs no GPU time.
    Position, size, timing and occlusion must be right. Frame 0 must match the first frame in place, size and light.
@@ -111,10 +112,12 @@ The scale is H3's own, and it is steep near 1: most of the picture is decided ab
 | Ground the path lies on | 0.955 | lane lines and curves stay in place |
 | The controlled subject, 3D draft | 0.94 to 0.955 | position and angle kept, surface repainted |
 | Things pasted from the first frame, hands | 0.92 | already look right |
+| A thrown ball in the air | 0.60 | above 0.8 its seams and pattern get lost; in the hand 0.84 |
 | Landmarks that must be hit exactly | 0.86 to 0.90 | thin shapes get lost above that |
 | Small detailed things whose shape and place are everything (chess pieces) | 0.42 to 0.52, board 0.62 | the draft must then look good itself: real materials, real light |
 | Legs of a walking or running figure | 0.78 to 0.82, the body 0.86 to 0.90, the scene 0.90 to 0.93 | feet stay where the draft plants them |
 | Unchanged part of an existing clip | 0.3 | practically kept |
+| Everything outside a circle in which something new is painted | 0, the circle 1 | see `examples/rider/add.json` |
 
 Steps of 0.01 to 0.03 matter. Below about 0.85 the draft's look shows through. Keep the borders between regions
 soft: large steps between neighbours show, unless an object's own outline hides them.
@@ -135,6 +138,7 @@ The short sentence of the user goes to `overlay.text`; the model gets the full p
 | Subject looks like the draft: flat, plastic | raise its noise by 0.01 to 0.02 |
 | Subject changes shape or appears twice | lower its noise by 0.02, `"grow": 16`; say "exactly one"; give the draft a better silhouette |
 | Extra copy next to a landmark | `{"region": "ring", "noise": <landmark + 0.035>, "hull": true, "grow": 56, "cover": 0.5}` before the landmark rule |
+| A second ball at the moment of release | the model packs frames in groups of 4 (1, then 5, 9, 13, 17, 18, 22, ...): let it leave the hand on the first frame of a group |
 | Subject is mush | it is too small: below about 100 px nothing survives. Bring the camera closer or make it bigger |
 | Subject is a black silhouette | it is backlit: move the sun to the side in first frame and draft, and name the light on it in the prompt |
 | Jump after the first frame | draft frame 1 differs from the first frame: match position, size and lens; ease the motion in over about 20 frames |
@@ -151,3 +155,4 @@ The short sentence of the user goes to `overlay.text`; the model gets the full p
 
 Clips take minutes, not real time. The overlay shows the input; it is drawn on the clip afterwards. If you show pressed keys
 (`inputs` of a `Draft`), say that they were a fixed list before the run: it is not a playable game.
+If part of a clip is composited, such as the entrance made by `examples/rider/enter.py`, say so wherever you show it.

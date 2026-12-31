@@ -1,0 +1,121 @@
+{
+ "program": "throw.py",
+ "config": {
+  "first": "first.png",
+  "parts": "parts.png",
+  "frames": 56,
+  "camera": {
+   "yaw": 4.6,
+   "pitch": -6.9,
+   "roll": 1.8,
+   "height": 9.3,
+   "speed": 38
+  },
+  "ring": {
+   "x": 2.0,
+   "z": 61
+  },
+  "throw": {
+   "release": 9,
+   "catch": 35,
+   "from": [
+    992,
+    392,
+    0.52
+   ],
+   "to": [
+    520,
+    190,
+    1.7
+   ],
+   "size": 0.15,
+   "arc": 0.215,
+   "shoulder": [
+    338,
+    205
+   ],
+   "grip": [
+    398,
+    345
+   ],
+   "tuck": [
+    352,
+    318,
+    52
+   ]
+  }
+ },
+ "first": "first.png",
+ "prompt": "First-person point of view of a rider flying at breakneck speed on a magic broom, low over a mirror-like sea at sunset under a burning orange and violet sky, a huge low sun straight ahead, drifting mist, spray glittering in the backlight. The rider's left hand in a dark brown leather gauntlet grips the carved broom handle at the bottom centre. In the centre one colossal upright ring of carved ivory stone set with glowing lanterns stands in the sea, the sun burning through its opening. Both riders race at it and fly through its opening just as the ball is caught. A second rider flies close beside on the left on her own carved wooden broom: a woman in her late twenties with warm brown skin, freckles and a long dark braid whipping in the wind, round brass flying goggles over her eyes, a thick ivory knitted wool scarf streaming behind her, a long fitted deep teal flying coat with a brown leather belt and brass buckle, dark brown leather gloves, charcoal riding trousers and tall laced leather boots. The first rider's right hand in the same gauntlet, at the lower right, draws back, swings forward and throws the round oxblood-red leather ball in a high lob: it rises in a tall arc into the sky, hangs for a moment and drops down to the left. The ball leaves the hand and flies spinning through the air to the second rider, its dark braided seams clearly visible. The first rider's right hand is now empty, the fingers of its dark brown leather gauntlet open, and sinks back to the lower right. The second rider watches the ball, lets go of her broom with one hand, stretches that arm out toward the ball and catches it in her gloved palm, while her other hand keeps gripping the broom handle. She pulls the ball in against her side and holds it there, looks at the camera and smiles. Warm golden light from the low sun ahead on the right falls on her face, shoulder and arms, her face, skin, wool and leather clearly visible with rich detail. She has two arms and two hands. There is exactly one ball in the whole shot, exactly one other rider and exactly one ring. Blockbuster fantasy film, 35mm anamorphic lens, volumetric golden light, lens flare, natural motion blur, rich contrast, photorealistic, one continuous shot, no cuts, no text.",
+ "regions": [
+  {
+   "region": "all",
+   "noise": 0.97
+  },
+  {
+   "region": "ring",
+   "noise": 0.915,
+   "hull": true,
+   "grow": 56,
+   "cover": 0.5
+  },
+  {
+   "region": "ring",
+   "noise": 0.88
+  },
+  {
+   "region": [
+    "reach",
+    "swing"
+   ],
+   "noise": 0.965
+  },
+  {
+   "region": "rider",
+   "noise": 0.94
+  },
+  {
+   "region": "arm",
+   "noise": 0.95
+  },
+  {
+   "region": "throwing_hand",
+   "noise": 0.965
+  },
+  {
+   "region": "hands",
+   "noise": 0.92,
+   "cover": 0.95
+  },
+  {
+   "region": "held_ball",
+   "noise": 0.84,
+   "cover": 0.5
+  },
+  {
+   "region": "flying_ball",
+   "noise": 0.62,
+   "cover": 0.3
+  }
+ ],
+ "sample": {
+  "seed": 1,
+  "steps": 28,
+  "warmup": 4,
+  "frames": 56,
+  "height": 768,
+  "width": 1344
+ },
+ "check": [
+  "flying_ball"
+ ],
+ "overlay": {
+  "line": true,
+  "front": [
+   "rider",
+   "arm",
+   "hands"
+  ],
+  "text": "Lob it high"
+ }
+}

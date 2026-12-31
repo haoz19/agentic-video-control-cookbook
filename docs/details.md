@@ -23,6 +23,23 @@ The weights are downloaded at a pinned revision on first use, or read from `$H3_
 | [`chess`](../examples/chess) | a list of moves; the last frame of a shot is the first frame of the next | Blender |
 | [`drag`](../examples/drag) | a cut-out object moved along a line, the template for new ideas | OpenCV |
 | [`walk`](../examples/walk) | W, A, S, D, Shift and mouse moves, as a list with times; three overlapping parts make one long shot | Blender |
+| [`rider`](../examples/rider) | a circle and a typed line add a second rider; a drawn line is the path of the ball | NumPy |
+
+### The teammate: 13 frames are composited
+
+`rider` runs in this order:
+
+```bash
+# the flight, her picture in the circle, the flight with her
+python -m h3control run examples/flight/straight.json examples/rider/add.json examples/rider/join.json
+# her entrance: out/rider_join/entered.mp4
+python examples/rider/enter.py
+# two throws
+python -m h3control run examples/rider/throw_flat.json examples/rider/throw_lob.json
+```
+
+The model generates the second rider and the flight with her. Her entrance from the left is **not**
+generated: `enter.py` cuts her out of the finished clip and moves her in over 13 frames.
 
 ## Memory and time
 
