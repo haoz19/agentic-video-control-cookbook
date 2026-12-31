@@ -1,11 +1,13 @@
 """python -m h3control {draft,run,check,overlay} scene.json [scene.json ...]
-python -m h3control still "description of a first frame" [--seeds 0 1 2 3]
+python -m h3control still "description of a first frame" [--seeds 0 1 2 3] [--pictures a.png b.png]
+python -m h3control fill scene.json [--at 104 130]
 
 draft    run the control program only (CPU): draft.mp4 and a sheet to look at
 run      draft, generate with MiniMax-H3, check, overlay
 check    compare existing clips with their drafts again
 overlay  draw the input on existing clips again
 still    let MiniMax-H3 paint candidates for a first frame
+fill     let MiniMax-H3 paint one frame where the finished film skips a step; without --at, list such places
 Results go to out/<folder>_<scene>/. game.json:2_Qe6 picks one segment of a scene that has several.
 See SKILL.md for the scene format.
 """
@@ -20,11 +22,14 @@ import numpy as np
 
 from .check import check, continue_from, keep_light, match_light, sheet
 from .draft import Draft, smoothstep
+from .fill import fit, skipped, window
 from .overlay import overlay
-from .regions import release_map, tokens_in, valid_num_frames
+from .regions import pool, release_map, tokens_in, valid_num_frames
 from .video import read_image, read_video, write_image, write_video
 
+OWN = ("after", "overlap", "after_frames", "program", "regions", "first", "last", "pictures", "clips", "reads_after")  # what a segment can set for itself
 PICTURES = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tif", ".tiff"}
+VIDEOS = {".mp4", ".mov", ".mkv"}
 TEXT_ENCODER = 64  # GiB; it has to fit whatever the clip looks like
 
 
@@ -35,22 +40,35 @@ def load_scenes(arg, out, seed=None):
     spec = json.loads(path.read_text())
     segments, scenes = spec.pop("segments", [{}]), []
     for seg in segments:
-        s = dict(spec, config=dict(spec["config"], **seg.get("config", {})), sample=dict(spec["sample"], **seg.get("sample", {})))
+        s = {"after": None, "after_frames": None, "overlap": 0, "regions": [], **spec, **{k: seg[k] for k in OWN if k in seg}}
+        s |= {k: {**spec.get(k, {}), **seg.get(k, {})} for k in ("config", "sample", "overlay")}
         s["sample"]["seed"] = seed if seed is not None else seg.get("seed", s["sample"].get("seed", 0))
-        s["after"], s["overlap"] = seg.get("after", s.get("after")), seg.get("overlap", 0)
-        s["regions"] = seg.get("regions", s["regions"])
         for k in ("text", "act", "keep"):
             s["prompt"] = s["prompt"].replace(f"{{{k}}}", seg.get(k, "")).strip()
         if seg.get("text"):
-            s["overlay"] = dict(s.get("overlay", {}), text=seg["text"])
+            s["overlay"]["text"] = seg["text"]
         name = "_".join(filter(None, [path.parent.name, path.stem, seg.get("name")]))
         source = path.relative_to(Path.cwd()) if path.is_relative_to(Path.cwd()) else path  # what to type for this scene
         scenes.append(Scene(name, path.parent, s, Path(out), f"{source}:{seg['name']}" if seg.get("name") else str(source)))
         if s["after"] == "previous":
             scenes[-1].after = load_scenes(f"{path}:{segments[len(scenes) - 2]['name']}", out)[0] if seed is not None else scenes[-2]
+        elif s["after"] and Path(s["after"]).suffix in VIDEOS:
+            scenes[-1].after = Footage(path.parent / s["after"])
         elif s["after"]:
             scenes[-1].after = load_scenes(path.parent / s["after"], out)[0]
     return [s for s in scenes if not only or s.name.endswith("_" + only)]
+
+
+class Footage:
+    """A video file that a scene continues, in place of the clip of another scene."""
+
+    def __init__(self, path):
+        if not path.exists():
+            raise SystemExit(f"{path} is missing")
+        self.clip = path
+
+    def whole(self, kind):
+        return read_video(self.clip)
 
 
 class Scene:
@@ -70,14 +88,27 @@ class Scene:
     def clip(self):
         return self.file("clip", ".mp4")
 
+    def before(self):
+        """The frames of the clip that this one continues, as far as they are used."""
+        return read_video(self.after.clip, exact=self.sample.get("clean", False))[: self.spec["after_frames"]]
+
     def whole(self, kind):
         """This clip (or its overlay) together with all those that it continues with an overlap."""
-        video, n = read_video(self.file(kind, ".mp4")), self.spec["overlap"]
-        return np.concatenate([self.after.whole(kind)[:-n], video]) if n else video
+        own = kind if self.spec.get("overlay") else "clip"
+        video, n = read_video(self.file(own, ".mp4")), self.spec["overlap"]
+        if not n:
+            return video
+        unused = len(read_video(self.after.clip)) - len(self.before())
+        film = self.after.whole(kind)
+        return np.concatenate([film[: len(film) - unused - n], video])
 
     def waits_for(self):
-        """Clips of other scenes that this one starts from: those its program reads, and the one it continues."""
-        return [*self.clips.values(), *([self.after.clip] if self.after else [])]
+        """Clips that have to be there before the draft can be made, and those that this scene starts from."""
+        return [*self.reads(), *([self.after.clip] if self.after else [])]
+
+    def reads(self):
+        """Clips that the program of this scene reads."""
+        return [*self.clips.values(), *([self.after.clip] if self.spec.get("reads_after") else [])]
 
     def missing(self, scenes):
         """Which of these scenes, and of those they start from, have no finished clip yet, in the order to run them."""
@@ -108,6 +139,9 @@ class Scene:
             self.stop(f"\"frames\" is {n}, but MiniMax-H3 takes 17 * k + 5 frames; the nearest are {17 * k + 5} and {17 * k + 22}")
         if h % 32 or w % 32:
             self.stop(f"the size is {w} x {h}, but width and height have to be multiples of 32")
+        overlap, used = self.spec["overlap"], self.spec["after_frames"]
+        if self.after and used and used < overlap:
+            self.stop(f"\"after_frames\" is {used}, less than the {overlap} frames of \"overlap\"")
         if self.spec["config"].get("frames", n) != n:
             self.stop(f"\"frames\" is {self.spec['config']['frames']} in \"config\" and {n} in \"sample\"")
         for k in ("first", "last"):
@@ -144,9 +178,12 @@ class Scene:
     def draft(self):
         """Run the control program, or reuse its result when nothing that it reads has changed."""
         self.check_settings()
-        self.require(list(self.needs.values()))
+        if not self.spec.get("program"):  # text, stills and the frames before it are all that this scene gives to the model
+            size = (0, self.sample["height"], self.sample["width"])
+            return Draft(np.zeros((*size, 3), np.uint8), np.zeros(size, np.uint8), {})
+        self.require([*self.needs.values(), *([self.after] if self.spec.get("reads_after") else [])])
         key = hashlib.sha256(json.dumps(self.spec["config"], sort_keys=True).encode())
-        for p in [*self.sources(), *self.clips.values()]:
+        for p in [*self.sources(), *self.reads()]:
             key.update(p.name.encode() + hashlib.sha256(p.read_bytes()).digest())
         key, stamp = key.hexdigest(), self.out / "draft.key"
         if stamp.exists() and stamp.read_text() == key:
@@ -159,7 +196,8 @@ class Scene:
         sys.path.insert(0, str(program.parent))
         spec.loader.exec_module(module)
         print(f"{self.name}: running {program.name}", flush=True)
-        d = module.program(dict(self.spec["config"], **{k: read_video(p) for k, p in self.clips.items()}), self.folder)
+        videos = {k: read_video(p) for k, p in self.clips.items()} | ({"after": self.before()} if self.spec.get("reads_after") else {})
+        d = module.program(dict(self.spec["config"], **videos), self.folder)
         sys.path.remove(str(program.parent))
         d.save(self.out)  # before the check: a wrong region name is no reason to render again
         stamp.write_text(key)
@@ -167,28 +205,34 @@ class Scene:
         return d
 
     def job(self, d):
-        release = release_map(d.labels, d.names, self.spec["regions"], self.spec.get("change"))
-        job = dict(self.sample, name=self.name + self.tag, prompt=self.spec["prompt"], draft=d.frames, release=release)
-        job["start"] = float(release.max())
+        n, job = self.spec["overlap"], dict(self.sample, name=self.name + self.tag, prompt=self.spec["prompt"])
         for k in ("first", "last"):
             if self.spec.get(k):
                 job[k] = read_image(self.folder / self.spec[k])[..., :3]
+        if "pictures" in self.spec:
+            job["pictures"] = [picture(self.folder / p) for p in self.spec["pictures"]]
+        if len(d.frames):
+            release = release_map(d.labels, d.names, self.spec["regions"], self.spec.get("change"))
+            job |= dict(draft=d.frames, release=release, start=float(release.max()))
         if self.after:
-            before, n = read_video(self.after.clip), self.spec["overlap"]
+            before = self.before()
             job["first"] = before[-max(n, 1)]
-            if n:  # the finished frames are given as they are, so the model sees how everything moves
-                job["draft"] = np.concatenate([before[-n:], d.frames[n:]])
-                release[: tokens_in(n)] = 0
+            if n > 1:  # the finished frames are given as they are, so the model sees how everything moves
+                if not len(d.frames):
+                    rest = np.repeat(before[-1:], self.sample["frames"], 0)
+                    job |= dict(draft=rest, release=np.ones_like(pool(rest[..., 0])))
+                job["draft"] = np.concatenate([before[-n:], job["draft"][n:]])
+                job["release"][: tokens_in(n)] = 0
         return job
 
     def polish(self, clip):
         """Small repairs of light and joints; the picture itself is not touched."""
         if self.spec.get("keep_light"):
             clip = keep_light(clip)
-        if self.after and self.spec["overlap"]:
-            clip = continue_from(clip, read_video(self.after.clip)[-self.spec["overlap"] :])
+        if self.after and self.spec["overlap"] > 1:
+            clip = continue_from(clip, self.before()[-self.spec["overlap"] :])
         elif self.after:
-            clip = match_light(clip, read_video(self.after.clip)[-1])
+            clip = match_light(clip, self.before()[-1])
         if self.base and self.spec.get("change"):  # before the change, the clip that is edited stays as it is
             old, at = read_video(self.base.clip), self.spec["change"]["frame"]
             w = smoothstep((np.arange(len(clip)) - at) / 12)[:, None, None, None].astype(np.float32)
@@ -196,7 +240,7 @@ class Scene:
         return clip
 
     def finish(self, clip, d):
-        report, picture = check(clip, d, self.spec.get("check", []))
+        report, picture = check(clip, d, self.spec.get("check", []), continued=self.spec["overlap"] > 1)
         self.file("check", ".json").write_text(json.dumps(report, indent=1))
         write_image(self.file("check", ".jpg"), picture)
         print(f"{self.name}{self.tag}: {json.dumps(report)}\n  look at {self.file('check', '.jpg')}", flush=True)
@@ -204,6 +248,11 @@ class Scene:
     def draw(self, clip, d):
         if self.spec.get("overlay"):
             write_video(self.file("overlay", ".mp4"), overlay(clip, d, self.spec["overlay"]))
+
+
+def picture(path):
+    """A picture for the text encoder; of a video its last frame."""
+    return read_video(path)[-1] if path.suffix in VIDEOS else read_image(path)[..., :3]
 
 
 def need_gpu(instead):
@@ -227,7 +276,7 @@ def run(scenes):
     for s in todo:
         s.check_settings()
         s.require([n for n in [*s.needs.values(), *([s.after] if s.after else [])] if n.clip not in coming])
-        if not coming & set(s.clips.values()):
+        if not coming & set(s.reads()):
             s.draft()
     from .model import H3
 
@@ -247,25 +296,51 @@ def run(scenes):
         todo = [s for s in todo if s not in ready]
 
 
-def still(prompt, seeds, out):
+def still(prompt, seeds, pictures, out):
     need_gpu("Without one, take a photo or a picture from another tool as the first frame, see SKILL.md.")
     from .model import H3
 
-    base = dict(prompt=prompt, frames=22, height=768, width=1344, steps=28)
+    base = dict(prompt=prompt, frames=22, height=768, width=1344, steps=28, pictures=[picture(Path(p)) for p in pictures])
     for s, clip in zip(seeds, H3().generate([dict(base, name=f"seed {s}", seed=s) for s in seeds])):
         write_image(out / f"{s}.png", clip[14])
         print(out / f"{s}.png")
 
 
+def fill(scene, places, seeds):
+    """The film up to this scene with new frames in it; `places` count in the film as it is now."""
+    scene.require([scene])
+    path = scene.file("film" if scene.spec["overlap"] else "clip", ".mp4")
+    film = read_video(path)
+    if not places:
+        print(f"{path}: {len(film)} frames, steps much larger than those around them:")
+        print("\n".join(f"  --at {k}   {r:.1f} times" for k, r in skipped(film)) or "  none")
+        return
+    base = {k: v for k, v in scene.job(scene.draft()).items() if k in ("prompt", "pictures", "height", "width")}
+    jobs = [dict(base, name=f"frame before {k}, seed {s}", seed=s, steps=30, **window(film, k)[0]) for s in seeds for k in places]
+    need_gpu("")
+    from .model import H3
+
+    clips = H3().generate(jobs)
+    for s in seeds:
+        new = [fit(next(clips)[window(film, k)[1]], film[k - 1], film[k]) for k in places]
+        out = path.with_name(f"{path.stem}_filled_s{s}.mp4")
+        write_video(out, np.insert(film, places, new, 0))
+        print(f"look at {out}, new frames {[k + sum(p < k for p in places) for k in places]}", flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("step", choices=["draft", "run", "check", "overlay", "still"])
+    ap.add_argument("step", choices=["draft", "run", "check", "overlay", "still", "fill"])
     ap.add_argument("scene", nargs="+", help="scene files, or the description for `still`")
     ap.add_argument("--seeds", type=int, nargs="+", help="try these seeds instead of the one in the scene")
+    ap.add_argument("--at", type=int, nargs="+", default=[], help="for `fill`: paint a new frame before each of these")
+    ap.add_argument("--pictures", nargs="+", default=[], help="for `still`: Picture 1, Picture 2, ... of the description")
     ap.add_argument("--out", default="out")
     a = ap.parse_args()
     if a.step == "still":
-        return still(a.scene[0], a.seeds or [0, 1, 2, 3], Path(a.out) / "still")
+        return still(a.scene[0], a.seeds or [0, 1, 2, 3], a.pictures, Path(a.out) / "still")
+    if a.step == "fill":
+        return fill(load_scenes(a.scene[0], a.out)[-1], a.at, a.seeds or [0])
     scenes = [s for p in a.scene for seed in (a.seeds or [None]) for s in load_scenes(p, a.out, seed)]
     if a.step == "run":
         return run(scenes)
@@ -273,7 +348,9 @@ def main():
         if a.step != "draft":
             s.require([s])
         d = s.draft()
-        if a.step == "draft":
+        if a.step == "draft" and not len(d.frames):
+            print(f"{s.name}: has no draft; the model gets text, stills and the frames before it", flush=True)
+        elif a.step == "draft":
             write_image(s.out / "draft.jpg", sheet(d.frames, d))
             print(f"{s.name}: look at {s.out}/draft.jpg and draft.mp4", flush=True)
         if a.step == "check":

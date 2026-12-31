@@ -1,0 +1,46 @@
+{
+ "prompt": "{act}",
+ "sample": {"steps": 30, "height": 768, "width": 1344, "clean": true},
+ "segments": [
+  {
+   "name": "walk",
+   "after": "walk_end.mp4",
+   "overlap": 22,
+   "seed": 1,
+   "sample": {"frames": 90},
+   "last": "statue.jpg",
+   "pictures": ["walk_end.mp4", "statue.jpg"],
+   "act": "One continuous unbroken third-person game camera shot, following a few steps behind the same lone adult woman traveler as in Picture 1: dark brown hair in a loose braid tied at the back of the head, a heavy deep-crimson wool cloak with a frayed hem, a small scuffed brown leather backpack with two brass buckles and a rolled grey-green blanket strapped across its top, dark blue trousers and tall brown leather boots, seen from behind. She slows from a run to a walk over the wet sunlit flagstones of the terrace in Picture 1, takes the last few steps and stops dead: the terrace ends in a sheer broken cliff edge, there is no path further. As she slows down the camera glides back and pans gently to the right, and an ancient colossal statue of an eagle carved from pale weathered sandstone, three times as tall as she is, comes into view on a low cracked plinth at the very edge on the right, as in Picture 2. The statue is lifeless stone and does not move at all. She stands still and looks up at it, her cloak settling. The place is exactly the valley of Picture 1: a tall white waterfall thundering down a sunlit cliff on the left, a colossal terraced stone temple half swallowed by jungle, a shining river winding far below, limestone peaks fading into golden mist. Early golden morning, warm low sun from the left raking across feathers, wool and stone, drifting mist, long soft shadows, clear luminous sky. Smooth steady camera, no cut, natural walking with two legs, real weight. Blockbuster fantasy film still, live-action photography on location, shot on ARRI Alexa with a 35mm anamorphic lens, high dynamic range, rich contrast, volumetric light, physically real materials, subtle film grain, extremely detailed, sharp focus, photorealistic. There is exactly one person with two arms and two legs, and exactly one eagle with two wings, one head and two legs. No text, no logos, no weapon, no saddle."
+  },
+  {
+   "name": "turn",
+   "after": "previous",
+   "after_frames": 39,
+   "overlap": 22,
+   "seed": 0,
+   "sample": {"frames": 73, "steps": 28, "warmup": 4},
+   "pictures": ["walk_end.mp4", "statue_turned.jpg"],
+   "program": "turn.py",
+   "reads_after": true,
+   "config": {"frames": 73, "overlap": 22, "still": "statue_turned.jpg", "mask": "statue_mask.png", "still_at": 12, "turn": 7.9, "mouse": [23, 57], "slide": [300, -45], "her": 571},
+   "regions": [
+    {"region": "all", "noise": 0.7},
+    {"region": "statue side", "noise": 0.8, "cover": 0.5},
+    {"region": "her", "noise": 0.88, "cover": 0.5}
+   ],
+   "overlay": {"mouse": true},
+   "act": "One continuous unbroken third-person game camera shot, following a few steps behind the same lone adult woman traveler as in Picture 1: dark brown hair in a loose braid tied at the back of the head, a heavy deep-crimson wool cloak with a frayed hem, a small scuffed brown leather backpack with two brass buckles and a rolled grey-green blanket strapped across its top, dark blue trousers and tall brown leather boots, seen from behind. She slows from a run to a walk over the wet sunlit flagstones of the terrace in Picture 1, takes the last few steps and stops dead: the terrace ends in a sheer broken cliff edge, there is no path further. As she slows down the camera glides back and pans gently to the right, and an ancient colossal statue of an eagle carved from pale weathered sandstone, three times as tall as she is, comes into view on a low cracked plinth at the very edge on the right, as in Picture 2. The statue is lifeless stone and does not move at all. She stands still and looks up at it, her cloak settling. The place is exactly the valley of Picture 1: a tall white waterfall thundering down a sunlit cliff on the left, a colossal terraced stone temple half swallowed by jungle, a shining river winding far below, limestone peaks fading into golden mist. Early golden morning, warm low sun from the left raking across feathers, wool and stone, drifting mist, long soft shadows, clear luminous sky. Smooth steady camera, no cut, natural walking with two legs, real weight. Blockbuster fantasy film still, live-action photography on location, shot on ARRI Alexa with a 35mm anamorphic lens, high dynamic range, rich contrast, volumetric light, physically real materials, subtle film grain, extremely detailed, sharp focus, photorealistic. There is exactly one person with two arms and two legs, and exactly one eagle with two wings, one head and two legs. No text, no logos, no weapon, no saddle."
+  },
+  {
+   "name": "wake",
+   "after": "previous",
+   "overlap": 22,
+   "seed": 1,
+   "sample": {"frames": 107},
+   "pictures": ["statue_turned.jpg", "eagle.jpg"],
+   "text": "The stone eagle wakes up",
+   "overlay": {"text_at": 22},
+   "act": "One continuous unbroken shot, third-person game camera on a tripod: the camera does not move, does not pan and does not zoom, the terrace, the temple, the valley and the sky stay exactly as in Picture 1 from the first to the last frame. In Picture 1 a traveler in a crimson cloak stands with her back to us, left of the middle, in front of an ancient colossal stone eagle on a low plinth on the right. She stays on exactly the same spot the whole time, both boots on the same flagstone, always the same size, only turning her head up to the eagle and leaning back a little; her cloak flutters. The stone eagle wakes up. First a deep crack runs across its breast and dust trickles down. Then the head jerks, a stone eyelid breaks open and a living amber eye looks out. The stone shell splits all over the body, flakes and slabs of sandstone break loose, slide off, fall and shatter on the flagstones; underneath, real dark bronze and gold feathers push out and ruffle, spreading from the head down over the breast, the wings and the legs. The eagle shakes itself violently, stone and dust flying off, and at the end it throws open both enormous feathered wings, fully alive, with the head, beak, eye and feathers of the eagle in Picture 2, still standing on the plinth on the right side of the picture, its body no larger than the statue was. A gust from the wings blows dust and the crimson cloak. Early golden morning, warm low sun from the left raking across feathers, wool and stone, drifting mist, long soft shadows, clear luminous sky. Heavy, powerful, physically real motion, no cut. Blockbuster fantasy film still, live-action photography on location, shot on ARRI Alexa with a 35mm anamorphic lens, high dynamic range, rich contrast, volumetric light, physically real materials, subtle film grain, extremely detailed, sharp focus, photorealistic. There is exactly one person with two arms and two legs, and exactly one eagle with two wings, one head and two legs. No text, no logos, no weapon, no saddle."
+  }
+ ]
+}

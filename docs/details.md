@@ -14,8 +14,8 @@ python -m h3control -h                     # everything else
 file: `examples/drag/boat.json` goes to `out/drag_boat/`.
 
 `run` first looks for the GPU, then makes and checks the drafts, and only then downloads the weights. A draft is made again when its
-program, its config or a picture that it reads has changed. `flight/storm.json`, `rider/add.json` and `rider/join.json` start from
-finished clips; if one is missing, the message says which command makes it.
+program, its config or a picture that it reads has changed. `flight/storm.json`, `rider/add.json`, `rider/join.json` and `eagle`
+start from finished clips; if one is missing, the message says which command makes it.
 The weights are downloaded at a pinned revision on first use, or read from `$H3_WEIGHTS`.
 
 ## Examples
@@ -29,6 +29,7 @@ The weights are downloaded at a pinned revision on first use, or read from `$H3_
 | [`drag`](../examples/drag) | a cut-out object moved along a line, the template for new ideas | OpenCV |
 | [`walk`](../examples/walk) | W, A, S, D, Shift and mouse moves, as a list with times; three overlapping parts make one long shot | Blender |
 | [`rider`](../examples/rider) | a circle and a typed line add a second rider; a drawn line is the path of the ball | NumPy |
+| [`eagle`](../examples/eagle) | typed lines, one for each shot; a mouse turn in the first part; each shot goes on from the one before | none, except for the mouse turn (OpenCV) |
 
 ### The teammate: 13 frames are composited
 
@@ -45,6 +46,42 @@ python -m h3control run examples/rider/throw_flat.json examples/rider/throw_lob.
 
 The model generates the second rider and the flight with her. Her entrance from the left is **not**
 generated: `enter.py` cuts her out of the finished clip and moves her in over 13 frames.
+
+### The stone eagle: text and pictures, almost no drafts
+
+The first two parts of the story in our demo video, six shots that continue each other: she walks to the edge, turns to a stone eagle,
+the eagle wakes up, she grabs its legs, they fly left and right.
+
+```bash
+python -m h3control run examples/eagle/{1_wake,2_fly}.json
+```
+
+`out/eagle_2_fly_right/film_s3.mp4` is all of it in one film, `film_overlay_s3.mp4` shows the input on it. This is what the model gets:
+
+| Shots | Given |
+|---|---|
+| walk to the edge | text, the last 22 frames of the walk (`walk_end.mp4`), a still to end on |
+| turn to the statue | text, 22 frames of the shot before, and a draft made from two pictures that the mouse turns by 7.9 degrees |
+| wake, grab, left, right | text and 22 frames of the shot before |
+
+Each shot is one of several takes; the files hold the seeds that worked for us. The short lines on the film are what a person types, the
+model gets the long prompt that the agent writes from them.
+
+There is no 3D scene, no drawn line and no key press in it, and the only mouse input is that one turn, scripted. The text encoder also
+sees one or two stills with each shot (`pictures`), so that the woman, the eagle and the places stay the same. The stills were made with
+MiniMax-H3.
+
+The 22 frames are not always the last ones: where a shot got worse near its end, the next one starts earlier (`after_frames`).
+`walk_end.mp4` is from our demo video. To start from your own walk, set `"after": "../walk/walk.json:3_valley"` and `"after_frames": 75`
+in the first shot.
+
+**Skipped steps.** Now and then a shot moves much further from one frame to the next than around it. This lists such places, and with
+`--at` paints one frame in between; all frames that were there stay:
+
+```bash
+python -m h3control fill examples/eagle/2_fly.json:right
+python -m h3control fill examples/eagle/2_fly.json:right --at 104
+```
 
 ## Memory and time
 
@@ -93,7 +130,9 @@ Those clips were made with an earlier version of the sampling code. This reposit
 2. The draft is encoded and noised. Every 32 x 32 pixel token has a **release level** *r*. While the noise level is above *r*,
    the token is reset after each step to the noised draft; below *r* the model paints it freely. Sky gets 0.97, a car 0.94, a
    landmark 0.88.
-3. The first frame, and if wanted the last one, is given to MiniMax-H3 as its normal keyframe condition, with the prompt.
+3. Where a shot continues another one, the repeated frames have release level 0. With `"clean": true` the model is also told that they
+   are finished, as it is for a keyframe.
+4. The first frame, and if wanted the last one, is given to MiniMax-H3 as its normal keyframe condition, with the prompt.
 
 ## Where each idea is in the code
 
@@ -116,7 +155,7 @@ is used here: no code, images or videos.
 |---|---|
 | Similar | an LLM writes a program for the control, looks at the result and revises it; weights fixed; noised draft with local denoising; motion computed outside the model |
 | Ours | drafts drawn in pixels or rendered in 3D, then encoded; noise per region taken from the 3D scene; drawn line and typed text as input; checks against the draft |
-| Not here | moving encoder features; attention steering; gradient refinement of latents; per-token timesteps; scene memory; their benchmarks, and audio, robotics, biology and image editing |
+| Not here | moving encoder features; attention steering; gradient refinement of latents; per-token timesteps, except that finished frames are marked as finished; scene memory; their benchmarks, and audio, robotics, biology and image editing |
 
 We have not measured this repository on their benchmarks and make no claim about how the two compare in quality.
 

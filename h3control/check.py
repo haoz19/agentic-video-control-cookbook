@@ -91,8 +91,8 @@ def continue_from(clip, before):
     return out
 
 
-def check(clip, draft, regions=()):
-    """Returns (report dict, contact sheet)."""
+def check(clip, draft, regions=(), continued=False):
+    """Returns (report dict, contact sheet). A clip that repeats the end of another one cannot jump after its first frame."""
     report, notes = {}, []
     for name in regions:
         o = np.array(offsets(clip, draft.labels, draft.names[name]), float).reshape(-1, 3)
@@ -111,7 +111,7 @@ def check(clip, draft, regions=()):
     light = small.mean((1, 2, 3))
     report["first_step"] = round(float(step[0] / np.median(step[1:9])), 2)
     report["light_after_first_frame"] = round(float(light[4] / light[0]), 2)
-    if report["first_step"] > 2.5 and step[0] > 3:
+    if report["first_step"] > 2.5 and step[0] > 3 and not continued:
         notes.append("the clip jumps after the first frame: make draft frame 1 match the first frame, or lower the overall noise")
     if not 0.85 < report["light_after_first_frame"] < 1.18:
         notes.append("brightness changes right after the first frame: match the draft's light to it, or set \"keep_light\": true")
@@ -120,14 +120,14 @@ def check(clip, draft, regions=()):
 
 
 def sheet(clip, draft, count=8, width=480):
-    """Rows of draft over clip, with region outlines and the control line drawn on both."""
+    """Rows of draft over clip, with region outlines and the control line drawn on both. Without a draft: the clip alone."""
     ks = np.linspace(0, len(clip) - 1, count).round().astype(int)
     h = round(width * clip.shape[1] / clip.shape[2])
     cells = []
     for k in ks:
         pair = []
-        for src in (draft.frames[k], clip[k]):
-            img = src.copy()
+        for src in (draft.frames, clip) if len(draft.frames) else (clip,):
+            img = src[k].copy()
             for i, v in enumerate(draft.names.values()):
                 c, _ = cv2.findContours((draft.labels[k] == v).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
                 cv2.drawContours(img, c, -1, [(0, 255, 255), (255, 0, 255), (0, 255, 0)][i % 3], 2)

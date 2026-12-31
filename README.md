@@ -44,6 +44,14 @@ Same first frame, different line, different video.
 The model generates her and the flight. Only the 13 frames in which she enters the full clip are
 [composited](docs/details.md#the-teammate-13-frames-are-composited); the clip above skips them.
 
+<table align="left"><tr><td><a href="examples/eagle/1_wake.json"><img src="assets/readme/wake.webp" width="380" alt="Wake the statue: Type one line. The stone breaks off a living eagle."></a><br>
+<b><a href="examples/eagle/1_wake.json">Wake the statue</a></b><br>Type one line.<br>The stone breaks off a living eagle.</td></tr></table>
+<table align="left"><tr><td><a href="examples/eagle/2_fly.json"><img src="assets/readme/grab.webp" width="380" alt="Fly away with it: Type the next line. She jumps and grabs its legs."></a><br>
+<b><a href="examples/eagle/2_fly.json">Fly away with it</a></b><br>Type the next line.<br>She jumps and grabs its legs.</td></tr></table>
+<br clear="all">
+
+These two shots have no draft: the model gets [text, still pictures and the end of the shot before](docs/details.md#the-stone-eagle-text-and-pictures-almost-no-drafts).
+
 ### Press a key
 
 Inputs are scripted, not played live.
@@ -122,8 +130,8 @@ python -m h3control run examples/drag/boat.json
 The weights are public and download without a login, but the download may be throttled; before you use them, read the
 [MiniMax-H3 license](https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE), including its regional limits.
 
-Drafts need no GPU, with one exception: `flight/storm.json`, `rider/add.json` and `rider/join.json` start from finished clips,
-so those clips have to be made first.
+Drafts need no GPU, with one exception: `flight/storm.json`, `rider/add.json`, `rider/join.json` and `eagle` start from finished
+clips, so those clips have to be made first.
 
 | | You need |
 |---|---|

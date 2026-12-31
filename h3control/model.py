@@ -8,6 +8,8 @@ step to the noised draft, (1 - sigma) * draft + sigma * noise. Once sigma drops 
     r = 0            the draft is kept
 
 One r for all tokens is SDEdit. A different r per region is the region-dependent noise of Time-to-Move.
+With "clean", tokens with r = 0 are given without noise and the model is told so, as for a keyframe. It then sees finished
+frames as finished frames, which is what continuing a clip needs.
 Built on the MiniMax-H3 classes in Hugging Face diffusers; this file only adds the hold rule and the staging of models.
 """
 import gc
@@ -171,7 +173,7 @@ class H3:
         return out
 
     def _denoise_one(self, dit, j):
-        """job: text, cond, frames, height, width, seed, steps, and with a draft: latents, release, start, warmup."""
+        """job: text, cond, frames, height, width, seed, steps, and with a draft: latents, release, start, warmup, clean."""
         d = self.device
         embeds, tags = j["text"]
         T, h, w = video_latent_num_frames(j["frames"], 17, 5), j["height"] // 16, j["width"] // 16
@@ -198,20 +200,33 @@ class H3:
             if len(release) != len(draft):
                 raise ValueError(f"release map has {len(release)} tokens, the draft {len(draft)}")
 
+        clean = draft is not None and j.get("clean", False)
+        if clean:
+            done, finished = release <= 0, ANCHOR_TIME * draft + (1 - ANCHOR_TIME) * noise
+            done_rows = vi[n_cond:][done[:, 0].cpu()]
+
         def hold(x, sigma):
-            return x if draft is None else torch.where(sigma > release + 1e-6, (1 - sigma) * draft + sigma * noise, x)
+            if draft is not None:
+                x = torch.where(sigma > release + 1e-6, (1 - sigma) * draft + sigma * noise, x)
+            return torch.where(done, finished, x) if clean else x
 
         base = sigma_grid(j["steps"], start, j.get("warmup", 0))
         sv, sa = shifted(base, VIDEO_SHIFT), shifted(base, AUDIO_SHIFT)
         x = noise.clone()
         if draft is not None and sv[0] < 1:
             x = torch.where(release >= 1, noise, (1 - sv[0]) * draft + sv[0] * noise)
+        if clean:
+            x = torch.where(done, finished, x)
         embeds = embeds.to(d)
         for i in range(len(base) - 1):
             s, s_next, a, a_next = (float(v) for v in (sv[i], sv[i + 1], sa[i], sa[i + 1]))
             time_, index = MiniMaxH3SetTimestepsStep.build_row_timesteps(
                 vi, ai, n_cond, 0, len(ti), 1 - s, 1 - a, max(1 - s, ANCHOR_TIME), 1.0
             )
+            if clean:
+                rows = time_[index]
+                rows[done_rows] = max(1 - s, ANCHOR_TIME)
+                time_, index = torch.unique(rows, return_inverse=True)
             v, va = dit(
                 hidden_states=torch.cat([cond, x])[None], audio_hidden_states=audio[None], encoder_hidden_states=embeds,
                 timestep=time_.to(d), timestep_indices=index.to(d), return_dict=False, **layout,
@@ -224,7 +239,8 @@ class H3:
         return z.reshape(1, 24, T, h, w).contiguous().cpu()
 
     def generate(self, jobs):
-        """jobs: dicts with name, prompt, frames, height, width, seed, steps and optional first, last, draft, release.
+        """jobs: dicts with name, prompt, frames, height, width, seed, steps and optional first, last, draft, release, pictures.
+        `pictures` are shown to the text encoder only, as Picture 1, Picture 2, ...; without them it sees first and last.
         Yields one uint8 video (F, H, W, 3) per job, in order. Models are loaded once for the whole list."""
         from PIL import Image
 
@@ -235,7 +251,8 @@ class H3:
             bad = [k for k in ("first", "last") if j.get(k) is not None and j[k].shape != size]
             if bad or (j.get("draft") is not None and j["draft"].shape != (j["frames"], *size)):
                 raise ValueError(f"{j['name']}: draft and keyframes must be {size[1]} x {size[0]}, the draft {j['frames']} frames long")
-        shown = [[Image.fromarray(j[k]) for k in ("first", "last") if j.get(k) is not None] for j in jobs]
+        keys = [[j[k] for k in ("first", "last") if j.get(k) is not None] for j in jobs]
+        shown = [[Image.fromarray(np.array(p)) for p in j.get("pictures", k)] for j, k in zip(jobs, keys)]
         for j, text in zip(jobs, self.encode_text([(j["prompt"], im) for j, im in zip(jobs, shown)])):
             j["text"] = text
         self.encode_images(jobs)

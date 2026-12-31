@@ -19,13 +19,16 @@ def write_image(path, a):
     cv2.imwrite(str(path), a[..., ::-1])
 
 
+EXACT = ["-sws_flags", "bicubic+accurate_rnd+full_chroma_int"]
 RAW = ["-f", "rawvideo", "-pix_fmt", "rgb24"]
 
 
-def read_video(path):
+def read_video(path, exact=False):
+    """Frames as (F, H, W, 3). ffmpeg's quick conversion makes them about one grey level darker, which adds up when each shot
+    continues the one before; `exact` avoids that."""
     ask = "ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0".split()
     width, height = map(int, subprocess.check_output([*ask, str(path)], text=True).strip().split(","))
-    raw = subprocess.check_output(["ffmpeg", "-loglevel", "error", "-i", str(path), *RAW, "pipe:1"])
+    raw = subprocess.check_output(["ffmpeg", "-loglevel", "error", "-i", str(path), *(EXACT if exact else []), *RAW, "pipe:1"])
     return np.frombuffer(raw, np.uint8).reshape(-1, height, width, 3)
 
 

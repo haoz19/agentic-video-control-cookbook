@@ -92,12 +92,14 @@ def draw_prompt(img, text, shown, colour, cursor=True):
 
 
 def draw_keys(img, state, colour):
-    """state: {"keys": ["W", ...], "mouse": [dx, dy]}, dx and dy between -1 and 1."""
+    """state: {"keys": ["W", ...], "mouse": [dx, dy]}, dx and dy between -1 and 1. Without "keys" only the mouse is drawn."""
     h, w = img.shape[:2]
     k, gap, x0, y1 = round(h * 0.078), round(h * 0.008), round(h * 0.05), round(h * 0.785)
     place = {"W": (1, -1), "A": (0, 0), "S": (1, 0), "D": (2, 0), "Shift": (0, 1)}
     boxes = {n: (x0 + c * (k + gap), y1 + r * (k + gap), 2 * k + gap if n == "Shift" else k) for n, (c, r) in place.items()}
     mx, my = x0 + 4.1 * (k + gap), y1 + 0.1 * k
+    if "keys" not in state:
+        boxes, mx = {}, x0 + 1.4 * k
     for x, y, wide in boxes.values():
         img = panel(img, [x, y, x + wide, y + k], k * 0.22)
     im = Image.fromarray(img)

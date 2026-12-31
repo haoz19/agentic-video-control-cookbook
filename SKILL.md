@@ -23,7 +23,7 @@ This is training-free, explicit-condition video generation. It edits noisy laten
 1. **Turn the sentence into checks.** Write down 2 to 4 things that must be true and can be seen, such as "the car touches
    the left line at 1.5 s" or "exactly one ring, passed through its middle". You will judge every result against them.
 2. **Get a first frame** (1344 x 768): the user's picture, or `python -m h3control still "..." --seeds 0 1 2 3` and pick one.
-   `still` needs the GPU. Without one, use a photo, a CC0 picture or a picture from another tool. Crop it like this:
+   With `--pictures a.png b.png` the description can say "as in Picture 1", to keep a person or a place. `still` needs the GPU. Without one, use a photo, a CC0 picture or a picture from another tool. Crop it like this:
    `ffmpeg -i photo.jpg -vf "scale=1344:768:force_original_aspect_ratio=increase,crop=1344:768" -frames:v 1 first.png`
    Look at it, and write down pixel positions of the subject, the horizon and anything the path touches. Positions count in
    the full-size picture: if your viewer shows it 1024 wide, multiply what you read by 1344 / 1024.
@@ -38,9 +38,11 @@ This is training-free, explicit-condition video generation. It edits noisy laten
    - `examples/walk`: keys and mouse move a walking figure and the camera behind it. Needs Blender.
    - `examples/rider`: add a character in a circled place of a paused clip, then throw something to it. NumPy only.
    - `examples/chess`: a 3D scene with a hand that grips and carries things, and shots that continue each other. Needs Blender.
+   - `examples/eagle`: a story told line by line. Most of its shots have **no draft**: text, still pictures and the last frames of
+     the shot before are enough when what happens matters more than exactly where. Also shows how a mouse turn joins two pictures.
 4. **`python -m h3control draft my/scene.json`** and open `out/<name>/draft.jpg`. Fix the draft now: this costs no GPU time.
    `<name>` is folder and file: `examples/drag/boat.json` goes to `out/drag_boat/`. A wrong frame count or region name stops here.
-   Scenes with `base` or `clips` (`flight/storm.json`, `rider/add.json`, `rider/join.json`) need the finished clip of another
+   Scenes with `base`, `clips` or `reads_after` (such as `flight/storm.json` and `rider/join.json`) need the finished clip of another
    scene even for the draft; the message says which one to run first. Blender examples need Blender 4.2 to 4.5 and are slow
    without a GPU: lower `samples` in `config` to look at position and timing (times in `docs/details.md`).
    Position, size, timing and occlusion must be right. Frame 0 must match the first frame in place, size and light.
@@ -103,8 +105,18 @@ contain anything that should not be in the video: a leftover patch is painted as
   `examples/walk/walk.json`. The segment repeats that many last frames of the one before, so its draft must start that much
   earlier (17, 18, 22, 26, 30, 34 fit). The model gets the finished frames as they are and continues their motion.
   A segment can have its own `sample` and `regions`. `film_s<seed>.mp4` is the whole shot up to that segment.
+  `"overlap": 1` shares only one picture: the shot starts on it, nothing else is carried over.
+- `"clean": true` in `sample`: tokens with noise 0 are given without noise and marked as finished, like a keyframe. Use it with
+  `overlap`: the model then continues motion and light more smoothly.
+- `after_frames`: how many frames of the shot before are used. When a shot goes wrong near its end, continue from the last good
+  frame instead of running it again. `overlap` counts back from there.
+- `pictures`: what the text encoder sees as "Picture 1", "Picture 2" in the prompt, for people, places and things that must look
+  the same. Without it, these are the first and the last frame. A video stands for its last frame.
+- No `program`: the scene has no draft. The model gets the prompt, `first`, `last`, `pictures` and the frames before it. Leave out
+  `regions` and `config` as well, and do not set `warmup`.
 - `clips`: `{"name": "other.json"}`, finished clips that the program needs. It gets the frames as `cfg["name"]`.
-- `"after": "other.json"` at the top of a file starts the shot on the last frame of that clip.
+- `"after": "other.json"` starts the shot on the last frame of that clip; `"other.json:name"` names one of several segments, and a
+  video file works too. With `"reads_after": true` the program gets those frames as `cfg["after"]`.
 - `base`: another scene file whose finished clip is edited, see `examples/flight/storm.json`. The program gets its frames as
   `cfg["base"]`. Together with `change`, the frames before the change stay those of the finished clip.
 - `regions`: applied in order, later rules win. `cover` is the share of a 32 x 32 pixel token that must be covered (default
@@ -162,6 +174,7 @@ The short sentence of the user goes to `overlay.text`; the model gets the full p
 | Arm bends or a finger is missing | give the draft a real 3D arm or hand, keep it connected to the edge of the frame, noise 0.88 to 0.92 |
 | Strange new object | something in the draft suggests it: look at that spot in `draft.mp4` |
 | A landmark comes back after the camera has passed it | say in the prompt that it lies behind the camera and what is ahead instead; background noise 0.01 lower; another seed |
+| One step is twice as large as those around it | `python -m h3control fill my/scene.json` lists such places, `--at 104` paints the missing frame; all others stay |
 | Everything soft | 28 steps; do not repair a finished clip with a second pass at 0.8, that blurred it in our tests |
 | Out of memory at `[text encoder]` | it needs about 64 GiB whatever the clip looks like; fewer frames do not help. Free the card or use an 80 GB one |
 | Out of memory at `[video model]` | fewer frames help a little: 68.6 GiB with 124 frames, 65.1 with 56, 63.0 with 22 |
