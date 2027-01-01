@@ -4,8 +4,9 @@ Unofficial reproduction of [Latent Space Programming](https://latent-space-progr
 
 **Training-free recipes for explicit video control: draw a path, type a line, press a key. Your coding agent does the rest.**
 
-<!-- The full video goes here when it is final. -->
-<img src="assets/readme/hero.webp" width="100%" alt="A loop from our demo video. Scripted keys and mouse moves take a woman in a red cloak out of a stone hall. After that the story is typed, line by line: the stone eagle wakes up, she catches its legs and they fly off, the camera swings round to her face, the waterfall freezes, she lands on a floating island and walks through the arch, back into the hall.">
+<a href="https://x.com/HaoZhang623/status/2138617226420760698"><img src="assets/readme/hero.webp" width="100%" alt="A loop from our demo video. Scripted keys and mouse moves take a woman in a red cloak out of a stone hall. After that the story is typed, line by line: the stone eagle wakes up, she catches its legs and they fly off, the camera swings round to her face, the waterfall freezes, she lands on a floating island and walks through the arch, back into the hall."></a>
+
+[Watch the full demo on X](https://x.com/HaoZhang623/status/2138617226420760698)
 
 Runs on [MiniMax-H3](https://github.com/MiniMax-AI/MiniMax-H3).
 
