@@ -1,6 +1,6 @@
 # Agentic Video Control Cookbook
 
-Unofficial reproduction of [Latent Space Programming](https://latent-space-programming.github.io).
+Unofficial reproduction of [Latent Space Programming](https://latent-space-programming.github.io). We mainly try to reproduce the effects in its demos, not the full method.
 
 **Training-free recipes for explicit video control: draw a path, type a line, press a key. Your coding agent does the rest.**
 
@@ -149,6 +149,8 @@ Expect a few tries: change the seed or a noise value, run again, keep the best. 
 ## Where the ideas come from
 
 **[Latent Space Programming](https://latent-space-programming.github.io)** is the main inspiration for this repository: an LLM writes code that edits the latent itself, looks at the result, and rewrites it.
+
+We aim for similar effects mostly by adding noise to a rough draft and letting the model repaint it, which Latent Space Programming (LSP) also does for some edits. Several of its latent operations, such as moving encoder features, steering attention and refining latents with gradients, are not implemented here: see the [comparison](docs/details.md#compared-with-latent-space-programming).
 
 The recipes put existing training-free methods to work; they are not a new method and not a paper. No code was copied from these works.
 

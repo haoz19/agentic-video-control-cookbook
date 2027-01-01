@@ -154,14 +154,14 @@ No code was copied from any of these works.
 
 ## Compared with Latent Space Programming
 
-Its paper and code were not public when we last looked, on 2026-12-31. We know it from its project page, and nothing of theirs
-is used here: no code, images or videos.
+Its paper and code were not public when we last looked, on 2027-01-01. We know it from its project page, with the pseudocode shown
+there, and from its authors' public posts. Nothing of theirs is used here: no code, images or videos.
 
 | | |
 |---|---|
-| Similar | an LLM writes a program for the control, looks at the result and revises it; weights fixed; noised draft with local denoising; motion computed outside the model |
-| Ours | drafts drawn in pixels or rendered in 3D, then encoded; noise per region taken from the 3D scene; drawn line and typed text as input; checks against the draft |
-| Not here | moving encoder features; attention steering; gradient refinement of latents; per-token timesteps, except that finished frames are marked as finished; scene memory; their benchmarks, and audio, robotics, biology and image editing |
+| Shared | an LLM writes a program for the control, looks at the result and revises it; weights fixed; a draft that is noised, then held in place outside a mask at every step; more freedom in some regions than in others; motion computed outside the model; clean frames carried over from one clip to the next |
+| Different | in LSP, noised drafts are one of several skills, and its programs also work on encoder features, latents and attention; here, drafts drawn in pixels or rendered in 3D do most of the work. LSP programs can score previews during sampling; here only finished clips are checked. A drawn line or typed text can be the input here |
+| Not here | moving encoder features; attention steering; gradient refinement of latents; searching over latents during sampling; a separate timestep for every token, except that finished frames are marked as finished; attention to earlier views as scene memory (the chess program only keeps track of the board); their benchmarks, and audio, robotics, biology and image editing |
 
 We have not measured this repository on their benchmarks and make no claim about how the two compare in quality.
 
